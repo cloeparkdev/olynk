@@ -1,0 +1,42 @@
+# dependencias
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# build
+dist/
+build/
+*.tsbuildinfo
+
+# variables de entorno (nunca subir llaves de Stripe ni de la base de datos)
+.env
+.env.*
+!.env.example
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# pruebas
+coverage/
+
+# sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Vercel / Cloudflare
+.vercel/
+.wrangler/
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal
