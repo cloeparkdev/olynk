@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { Reason } from "./reason";
 
 export const metadata = { title: "Link no válido · Olynk" };
 
@@ -10,10 +12,15 @@ export default function Page() {
         <h1 className="text-xl font-semibold tracking-tight">
           El link ya no es válido
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Puede que haya expirado o que ya lo hayas usado. Pide uno nuevo y
-          ábrelo en este mismo navegador.
-        </p>
+        <Suspense
+          fallback={
+            <p className="text-sm text-muted-foreground">
+              Pide uno nuevo y ábrelo en este mismo navegador.
+            </p>
+          }
+        >
+          <Reason />
+        </Suspense>
         <Button asChild>
           <Link href="/auth/login">Pedir otro link</Link>
         </Button>

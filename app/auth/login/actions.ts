@@ -50,7 +50,9 @@ export async function sendMagicLink(
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data.email,
     options: {
-      emailRedirectTo: `${siteUrl()}/auth/confirm?next=/panel`,
+      // Sin parámetros: Supabase compara la URL exacta con su lista permitida.
+      // /auth/confirm ya manda a /panel por defecto.
+      emailRedirectTo: `${siteUrl()}/auth/confirm`,
       shouldCreateUser: true,
     },
   });
