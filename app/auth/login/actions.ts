@@ -56,9 +56,14 @@ export async function sendMagicLink(
   });
 
   if (error) {
+    // Se registra en los logs del servidor (Vercel) para poder diagnosticar.
+    console.error("[login] signInWithOtp:", error.status, error.code, error.message);
+    const limited = error.status === 429 || error.code?.includes("rate_limit");
     return {
       status: "error",
-      message: "No se pudo enviar el link. Intenta de nuevo en un minuto.",
+      message: limited
+        ? "Se alcanzó el límite de correos por hora. Espera un rato o conecta un SMTP propio (Resend) en Supabase."
+        : "No se pudo enviar el link. Revisa la configuración de correo en Supabase e intenta de nuevo.",
     };
   }
 
