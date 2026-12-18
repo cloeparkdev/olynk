@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Reglas de diseño de Olynk
+ * - Negro y blanco, un solo acento: indigo #6b63ff (--brand).
+ * - Verde, ámbar y rojo solo para estados (pagado, pendiente, error).
+ * - Texto secundario con contraste mínimo de 4.5:1 sobre su fondo.
+ * - Radios: 6 px para controles, 12 px para tarjetas.
+ */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 6%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 6%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 6%;
+    --primary: 0 0% 6%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 6%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 38%;
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 6%;
+    --brand: 243 100% 69%;
+    --brand-foreground: 0 0% 100%;
+    --success: 142 72% 29%;
+    --warning: 32 95% 34%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 90%;
+    --input: 0 0% 86%;
+    --ring: 243 100% 69%;
+    --radius: 0.75rem;
+  }
+  .dark {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 6%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 13%;
+    --accent-foreground: 0 0% 96%;
+    --brand: 243 100% 72%;
+    --brand-foreground: 0 0% 100%;
+    --success: 142 60% 50%;
+    --warning: 38 92% 56%;
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 15%;
+    --input: 0 0% 20%;
+    --ring: 243 100% 72%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: hsl(var(--brand) / 0.25);
+  }
+}

@@ -25,14 +25,27 @@ Página:
 - [ ] Productos digitales y servicios con botón de pago
 - [ ] Panel para ver pedidos y su estado
 
-## Stack planeado
+## Stack
 
 - Next.js (React y TypeScript) con Tailwind
-- Despliegue en Vercel
+- Supabase: Postgres, login con link mágico y almacenamiento (bucket privado para los archivos que vendes)
 - Pagos con Stripe (Checkout y webhooks)
-- Base de datos y almacenamiento de archivos privados: por definir
+- Despliegue en Vercel
 
-Puede cambiar mientras se construye.
+## Probarlo en local
+
+```bash
+npm install
+npm run dev
+```
+
+Sin variables de entorno, la página abre en **modo demo** con datos de ejemplo. Para conectarla a tu proyecto:
+
+1. Crea un proyecto en Supabase y corre la migración de `supabase/migrations` en el SQL Editor.
+2. Copia `.env.example` a `.env.local` y llena los valores.
+3. En Supabase, en Authentication > URL Configuration, agrega `http://localhost:3000/auth/confirm` a las Redirect URLs.
+
+El alcance completo de la primera versión está en [docs/alcance-v1.md](docs/alcance-v1.md).
 
 ## Progreso
 
