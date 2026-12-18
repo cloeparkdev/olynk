@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LogoutButton } from "@/components/logout-button";
-import { PanelNav } from "@/components/panel/panel-nav";
+import { PanelNav, PanelNavLinks } from "@/components/panel/panel-nav";
+import { OwnerBarSkeleton } from "@/components/panel/skeletons";
 import { requireOwner } from "@/lib/auth";
 
 /** Lee la sesión (cookies), así que va dentro de Suspense. */
@@ -31,11 +32,13 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
                 ver mi página ↗
               </Link>
             </div>
-            <Suspense fallback={<div className="h-8 w-28" />}>
+            <Suspense fallback={<OwnerBarSkeleton />}>
               <OwnerBar />
             </Suspense>
           </div>
-          <PanelNav />
+          <Suspense fallback={<PanelNavLinks pathname={null} />}>
+            <PanelNav />
+          </Suspense>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-10">{children}</main>

@@ -1,3 +1,6 @@
+import { CircleAlert, CircleCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
+
 /** Encabezado de página del panel. */
 export function PageHeader({ title, text }: { title: string; text: string }) {
   return (
@@ -33,15 +36,37 @@ export function Field({
   );
 }
 
-/** Mensaje de estado tras guardar: verde si salió bien, rojo si falló. */
+/** Mensaje de estado tras guardar: ícono + texto, verde si salió bien, rojo si falló. */
 export function StatusText({ status, message }: { status: string; message: string }) {
   if (status === "idle" || !message) return null;
+  const error = status === "error";
+  const Icon = error ? CircleAlert : CircleCheck;
   return (
     <p
-      role={status === "error" ? "alert" : "status"}
-      className={status === "error" ? "text-sm text-destructive" : "text-sm text-success"}
+      role={error ? "alert" : "status"}
+      className={cn(
+        "inline-flex items-center gap-1.5 text-sm font-medium animate-in fade-in slide-in-from-bottom-1 duration-200",
+        error ? "text-destructive" : "text-success",
+      )}
     >
-      {status === "ok" ? `✓ ${message}` : message}
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {message}
     </p>
+  );
+}
+
+/** Etiqueta de estado sólida: "Publicado", "Borrador", "Oculto". */
+export function StatusChip({ tone, children }: { tone: "success" | "neutral" | "warning"; children: React.ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
+        tone === "success" && "bg-success/15 text-success",
+        tone === "warning" && "bg-warning/15 text-warning",
+        tone === "neutral" && "bg-muted text-muted-foreground",
+      )}
+    >
+      {children}
+    </span>
   );
 }

@@ -37,3 +37,51 @@ export async function getPanelData(): Promise<{
 
   return { profile: profile.data as Profile, links: links.data ?? [] };
 }
+
+export type PanelProduct = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  price_cents: number;
+  currency: string;
+  cover_url: string | null;
+  file_path: string | null;
+  position: number;
+  active: boolean;
+};
+
+const productColumns =
+  "id, slug, title, description, price_cents, currency, cover_url, file_path, position, active";
+
+/** Todos los productos, incluidos borradores. Solo para el dueño. */
+export async function getPanelProducts(): Promise<PanelProduct[]> {
+  await requireOwner();
+  const { data, error } = await createAdminClient()
+    .from("products")
+    .select(productColumns)
+    .order("position")
+    .order("created_at");
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+/** Un producto por id, o null si no existe. Solo para el dueño. */
+export async function getPanelProduct(id: string): Promise<PanelProduct | null> {
+  await requireOwner();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await createAdminClient()
+    .from("products")
+    .select(productColumns)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Nombre legible del archivo guardado: products/<id>/<uuid>-<nombre> → <nombre>. */
+export function fileDisplayName(path: string | null): string | null {
+  if (!path) return null;
+  const base = path.split("/").pop() ?? path;
+  return base.replace(/^[0-9a-f-]{36}-/i, "");
+}

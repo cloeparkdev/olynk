@@ -14,7 +14,7 @@ import {
 } from "@/app/panel/actions";
 import type { PanelLink } from "@/lib/panel-data";
 import { cn } from "@/lib/utils";
-import { StatusText } from "./section";
+import { StatusChip, StatusText } from "./section";
 
 const idle: ActionState = { status: "idle", message: "", at: 0 };
 
@@ -147,8 +147,8 @@ function LinkRow({
         <p className={cn("truncate text-sm font-medium", !link.active && "text-muted-foreground")}>
           {link.title}
           {!link.active && (
-            <span className="ml-2 rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted-foreground">
-              oculto
+            <span className="ml-2 align-middle">
+              <StatusChip tone="neutral">Oculto</StatusChip>
             </span>
           )}
         </p>
