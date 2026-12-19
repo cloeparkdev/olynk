@@ -54,3 +54,9 @@ export async function getPublicPage(): Promise<PublicPage> {
     products: products.data ?? [],
   };
 }
+
+/** Un producto publicado por su dirección, desde la misma caché de la página. */
+export async function getPublicProduct(slug: string) {
+  const page = await getPublicPage();
+  return page.products.find((product) => product.slug === slug) ?? null;
+}

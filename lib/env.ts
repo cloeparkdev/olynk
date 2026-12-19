@@ -22,3 +22,6 @@ export function ownerEmail(): string | null {
   const value = process.env.OWNER_EMAIL?.trim().toLowerCase();
   return value ? value : null;
 }
+
+/** true si hay llave de Stripe: activa el botón Comprar. */
+export const hasStripe = /^sk_(test|live)_/.test(process.env.STRIPE_SECRET_KEY ?? "");

@@ -39,7 +39,7 @@ export default async function Home() {
             </h2>
             <div className="flex flex-col gap-4">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} demo={demo} />
               ))}
             </div>
           </section>
