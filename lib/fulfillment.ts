@@ -30,11 +30,26 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
   const existing = await db.from("downloads").select("id").eq("order_id", order.id).limit(1);
   if (existing.data?.length) return;
 
+  const product = order.products as unknown as { title: string } | null;
+  await sendNewDownloadLink({
+    orderId: order.id,
+    email,
+    title: product?.title ?? "Tu compra",
+    amount: formatPrice(amount, session.currency!),
+  });
+}
+
+/**
+ * Crea un link de descarga nuevo y lo manda por correo. Si el correo falla,
+ * borra el link y lanza error. Lo usan el webhook y "Reenviar link" del panel.
+ */
+export async function sendNewDownloadLink(input: { orderId: string; email: string; title: string; amount: string }) {
+  const db = createAdminClient();
   const token = randomBytes(32).toString("base64url");
   const download = await db
     .from("downloads")
     .insert({
-      order_id: order.id,
+      order_id: input.orderId,
       token_hash: hashToken(token),
       expires_at: new Date(Date.now() + DOWNLOAD_DAYS * 86_400_000).toISOString(),
       max_uses: DOWNLOAD_MAX_USES,
@@ -43,12 +58,11 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
     .single();
   if (download.error || !download.data) throw new Error("No se pudo crear el link de descarga.");
 
-  const product = order.products as unknown as { title: string } | null;
   try {
     await sendDownloadEmail({
-      to: email,
-      title: product?.title ?? "Tu compra",
-      amount: formatPrice(amount, session.currency!),
+      to: input.email,
+      title: input.title,
+      amount: input.amount,
       url: `${siteUrl()}/descargar/${token}`,
     });
   } catch (error) {
@@ -98,7 +112,6 @@ export async function recordPaidOrder(session: Stripe.Checkout.Session) {
     .single();
   if (!order || order.status !== "paid") return null;
   return order as { id: string; status: string; products: unknown };
-
 }
 
 /** Reembolso: marca el pedido y desactiva sus links de descarga. */

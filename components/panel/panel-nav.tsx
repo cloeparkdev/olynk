@@ -9,8 +9,8 @@ const items = [
   { href: "/panel/perfil", label: "Perfil" },
   { href: "/panel/links", label: "Links" },
   { href: "/panel/productos", label: "Productos" },
-  { href: null, label: "Pedidos" },
-  { href: null, label: "Stripe" },
+  { href: "/panel/pedidos", label: "Pedidos" },
+  { href: "/panel/stripe", label: "Stripe" },
 ];
 
 /** Lee la URL actual; en rutas dinámicas va dentro de Suspense (ver layout). */

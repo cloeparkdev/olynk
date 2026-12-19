@@ -7,8 +7,8 @@ const sections = [
   { title: "Perfil", text: "Nombre, foto, bio y redes.", href: "/panel/perfil" },
   { title: "Links", text: "Agrega, ordena y oculta tus links.", href: "/panel/links" },
   { title: "Productos", text: "Precio, portada y archivo privado.", href: "/panel/productos" },
-  { title: "Pedidos", text: "Quién compró y en qué estado va.", href: null },
-  { title: "Stripe", text: "Pega tu llave y el webhook se registra solo.", href: null },
+  { title: "Pedidos", text: "Quién compró y en qué estado va.", href: "/panel/pedidos" },
+  { title: "Stripe", text: "Conecta el webhook en un clic y revisa tu configuración.", href: "/panel/stripe" },
 ];
 
 export default function PanelPage() {

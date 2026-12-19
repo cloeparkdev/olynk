@@ -1,36 +1,96 @@
 # Olynk
 
-Link in bio open source que cobra. Tu página con tus enlaces, tus productos y tus servicios, con pagos de Stripe hechos bien y el dinero directo a tu cuenta.
+Link in bio open source que cobra. Tu página con tus links y tus productos digitales (guías, plantillas, presets, cursos), con pagos de Stripe hechos bien y el dinero directo a tu cuenta. Sin comisión extra: solo la comisión normal de Stripe.
 
-> **Estado: en construcción.** Todavía no hay código en este repositorio. Lo voy construyendo en público y subo cada parte cuando esté lista. Dale Watch o estrella al repo para enterarte.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcloeparkdev%2Folynk&project-name=olynk&repository-name=olynk&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,SUPABASE_SECRET_KEY,OWNER_EMAIL,STRIPE_SECRET_KEY,RESEND_API_KEY&envDescription=Llaves%20de%20Supabase%2C%20Stripe%20y%20Resend%2C%20y%20el%20correo%20del%20due%C3%B1o&envLink=https%3A%2F%2Fgithub.com%2Fcloeparkdev%2Folynk%23instalaci%C3%B3n)
+
+Demo: [olynk-demo.vercel.app](https://olynk-demo.vercel.app)
 
 ## Por qué existe
 
-Muchas apps hechas con IA cobran, pero cobran mal: el precio lo manda el navegador, el acceso se da en la página de "gracias", el webhook no verifica la firma y los archivos privados quedan con un link público. Olynk nace como una base pequeña para hacerlo bien desde el inicio, y como punto de partida para proyectos más grandes (SaaS, CRM).
+Muchas apps hechas con IA cobran, pero cobran mal: el precio lo manda el navegador, el acceso se da en la página de "gracias", el webhook no verifica la firma y los archivos privados quedan con un link público. Olynk es una base pequeña que lo hace bien desde el inicio y sirve como punto de partida para proyectos más grandes.
 
-## Lo que va a incluir
+## Qué incluye
 
 Pagos:
 
-- [ ] El precio vive en el servidor, nunca lo manda el cliente
-- [ ] El acceso se da cuando llega el webhook de Stripe, no en la página de "gracias"
-- [ ] Firma del webhook verificada
-- [ ] Archivos privados con links firmados que expiran
-- [ ] Revocar acceso en reembolsos y cancelaciones
-- [ ] Cada negocio con su propia cuenta de Stripe (sin Stripe Connect y sin comisión extra de la plataforma; Stripe cobra su comisión normal)
+- [x] El precio vive en el servidor: el navegador solo manda qué producto quiere
+- [x] El pedido se entrega cuando llega el webhook de Stripe, con la firma verificada
+- [x] Cada evento se procesa una sola vez aunque Stripe reintente
+- [x] Pagos que se confirman después (OXXO, transferencias)
+- [x] Archivos privados: links de descarga personales que vencen en 7 días y sirven 5 veces
+- [x] Descarga inmediata en la página de gracias durante 24 horas, por si el correo tarda
+- [x] Reembolsos desde el panel: devuelve el dinero y desactiva el link
+- [x] Webhook conectado en un clic desde el panel, con el secreto guardado cifrado
+- [x] Cada creador con su propia cuenta de Stripe (sin Stripe Connect)
 
-Página:
+Página y panel:
 
-- [ ] Perfil con enlaces
-- [ ] Productos digitales y servicios con botón de pago
-- [ ] Panel para ver pedidos y su estado
+- [x] Perfil con foto, bio, redes y links
+- [x] Página de cada producto con su botón de compra
+- [x] Panel del dueño: perfil, links, productos, pedidos y Stripe
+- [x] Login sin contraseña, solo para el correo del dueño
+- [x] Página pública servida desde caché: miles de visitas casi no tocan la base de datos
 
 ## Stack
 
-- Next.js (React y TypeScript) con Tailwind
-- Supabase: Postgres, login con link mágico y almacenamiento (bucket privado para los archivos que vendes)
-- Pagos con Stripe (Checkout y webhooks)
-- Despliegue en Vercel
+- Next.js 16 (React y TypeScript) con Tailwind
+- Supabase: Postgres con RLS, login con link mágico y almacenamiento (bucket privado para lo que vendes)
+- Stripe: Checkout y webhooks
+- Resend: correo con el link de descarga
+- Vercel: despliegue
+
+## Instalación
+
+Necesitas cuentas gratis en [Supabase](https://supabase.com), [Stripe](https://stripe.com), [Resend](https://resend.com) y [Vercel](https://vercel.com). Toma unos 15 minutos.
+
+### 1. Supabase
+
+1. Crea un proyecto.
+2. En **SQL Editor**, corre en orden los archivos de [`supabase/migrations`](supabase/migrations).
+3. En **Project Settings > API Keys** copia la URL del proyecto, la *publishable key* y la *secret key*.
+
+### 2. Stripe y Resend
+
+1. En Stripe, en **Developers > API keys**, copia la *secret key*. Empieza con la de prueba (`sk_test_...`).
+2. En Resend, en **API Keys**, crea una llave con permiso de envío.
+
+### 3. Vercel
+
+1. Dale al botón **Deploy with Vercel** de arriba y llena las variables:
+
+   | Variable | Qué es |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | URL de tu proyecto de Supabase |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key de Supabase |
+   | `SUPABASE_SECRET_KEY` | Secret key de Supabase (solo la usa el servidor) |
+   | `OWNER_EMAIL` | Tu correo: la única cuenta que puede entrar al panel |
+   | `STRIPE_SECRET_KEY` | Secret key de Stripe |
+   | `RESEND_API_KEY` | Llave de Resend |
+
+2. Cuando termine, agrega `NEXT_PUBLIC_SITE_URL` con la dirección que te dio Vercel (por ejemplo `https://tu-proyecto.vercel.app`) y vuelve a desplegar.
+
+### 4. Login
+
+En Supabase, en **Authentication > URL Configuration**:
+
+- **Site URL**: tu dirección de Vercel.
+- **Redirect URLs**: `https://tu-proyecto.vercel.app/**`
+
+El link mágico solo funciona en el mismo navegador donde lo pediste.
+
+### 5. Panel
+
+Entra a `/panel` con tu correo y ve a **Stripe > Conectar webhook**. Listo: crea tu primer producto y pruébalo con la tarjeta `4242 4242 4242 4242`.
+
+### Correo a cualquier comprador
+
+Con el remitente de prueba de Resend solo te llegan correos a ti. Para enviar a tus compradores, verifica un dominio en Resend (mejor un subdominio, como `mail.tudominio.com`) y agrega `EMAIL_FROM`, por ejemplo `Tu Nombre <descargas@mail.tudominio.com>`.
+
+### Límites del plan gratis
+
+- Supabase acepta archivos de hasta 50 MB. Para archivos más pesados necesitas el plan Pro u otro almacenamiento.
+- El servicio de correo propio de Supabase envía muy pocos correos por hora. Conecta Resend como SMTP en **Authentication > Emails > SMTP Settings** para el login.
 
 ## Probarlo en local
 
@@ -39,17 +99,21 @@ npm install
 npm run dev
 ```
 
-Sin variables de entorno, la página abre en **modo demo** con datos de ejemplo. Para conectarla a tu proyecto:
+Sin variables de entorno, la página abre en **modo demo** con datos de ejemplo. Para conectarla, copia `.env.example` a `.env.local`, llena los valores y agrega `http://localhost:3000/**` a las Redirect URLs de Supabase.
 
-1. Crea un proyecto en Supabase y corre la migración de `supabase/migrations` en el SQL Editor.
-2. Copia `.env.example` a `.env.local` y llena los valores.
-3. En Supabase, en Authentication > URL Configuration, agrega `http://localhost:3000/auth/confirm` a las Redirect URLs.
+Stripe no puede avisarle a `localhost`; para probar pagos completos usa tu sitio en Vercel o el [Stripe CLI](https://docs.stripe.com/stripe-cli).
 
-El alcance completo de la primera versión está en [docs/alcance-v1.md](docs/alcance-v1.md).
+## Seguridad
 
-## Progreso
+- La llave secreta de Supabase y la de Stripe solo existen en el servidor.
+- RLS en todas las tablas: el público solo lee el perfil, los links activos y las columnas públicas de los productos publicados. La ruta del archivo nunca se expone.
+- Las descargas se canjean en la base de datos en una sola operación, así que no se puede pasar del límite con peticiones simultáneas.
 
-El proceso se documenta en video en Instagram: [@cloepark.dev](https://www.instagram.com/cloepark.dev).
+¿Encontraste un problema de seguridad? Escríbeme por privado en lugar de abrir un issue público.
+
+## Escalar
+
+Olynk está pensado para creadores individuales sobre planes gratis. Si tu proyecto crece (archivos pesados, mucho tráfico, almacenamiento en R2, servidores propios o una plataforma con varios creadores), puedo ayudarte con la migración. Escríbeme en Instagram: [@cloepark.dev](https://www.instagram.com/cloepark.dev).
 
 ## Licencia
 

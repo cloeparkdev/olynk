@@ -85,3 +85,30 @@ export function fileDisplayName(path: string | null): string | null {
   const base = path.split("/").pop() ?? path;
   return base.replace(/^[0-9a-f-]{36}-/i, "");
 }
+
+export type PanelOrder = {
+  id: string;
+  email: string;
+  amount_cents: number;
+  currency: string;
+  status: "pending" | "paid" | "refunded";
+  created_at: string;
+  paid_at: string | null;
+  refunded_at: string | null;
+  product_title: string;
+};
+
+/** Últimos pedidos con el título del producto. Solo para el dueño. */
+export async function getPanelOrders(): Promise<PanelOrder[]> {
+  await requireOwner();
+  const { data, error } = await createAdminClient()
+    .from("orders")
+    .select("id, email, amount_cents, currency, status, created_at, paid_at, refunded_at, products(title)")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(({ products, ...order }) => ({
+    ...order,
+    product_title: (products as unknown as { title: string } | null)?.title ?? "Producto eliminado",
+  })) as PanelOrder[];
+}

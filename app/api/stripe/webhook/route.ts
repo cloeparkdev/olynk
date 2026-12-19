@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { fulfillCheckout, markRefunded } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
+import { webhookSecrets } from "@/lib/stripe-webhook";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -10,16 +11,22 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * 3. Si algo falla se responde 500 y Stripe vuelve a intentar más tarde.
  */
 export async function POST(request: Request) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const signature = request.headers.get("stripe-signature");
-  if (!secret || !signature) return new Response("Falta la firma.", { status: 400 });
+  const secrets = await webhookSecrets();
+  if (!signature || secrets.length === 0) return new Response("Falta la firma.", { status: 400 });
 
-  let event: Stripe.Event;
-  try {
-    event = getStripe().webhooks.constructEvent(await request.text(), signature, secret);
-  } catch {
-    return new Response("Firma no válida.", { status: 400 });
+  // Acepta el secreto de la variable o el registrado desde el panel.
+  const body = await request.text();
+  let event: Stripe.Event | null = null;
+  for (const secret of secrets) {
+    try {
+      event = getStripe().webhooks.constructEvent(body, signature, secret);
+      break;
+    } catch {
+      // Prueba con el siguiente secreto.
+    }
   }
+  if (!event) return new Response("Firma no válida.", { status: 400 });
 
   const db = createAdminClient();
   const seen = await db.from("stripe_events").select("id").eq("id", event.id).maybeSingle();
