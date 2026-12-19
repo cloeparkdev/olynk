@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { siteUrl } from "@/lib/env";
 import { isCheckoutSessionId, paidOrderForSession, RECEIPT_HOURS } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
+import { allowRequest } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -9,9 +10,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * largo, aleatorio y solo lo recibe quien pagó. Sirve las primeras 24 horas;
  * después queda el link del correo.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ session: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ session: string }> }) {
   const { session } = await params;
   const invalid = () => NextResponse.redirect(`${siteUrl()}/descarga-no-valida`, 303);
+  if (!(await allowRequest("download", request.headers))) {
+    return new NextResponse("Demasiadas descargas seguidas. Espera un minuto.", { status: 429 });
+  }
   if (!isCheckoutSessionId(session)) return invalid();
 
   let order;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { siteUrl } from "@/lib/env";
 import { hashToken } from "@/lib/fulfillment";
+import { allowRequest } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -8,9 +9,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * atómica) y redirige a una URL firmada del archivo privado que vence en
  * 60 segundos. El archivo nunca queda público.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const invalid = () => NextResponse.redirect(`${siteUrl()}/descarga-no-valida`, 303);
+  if (!(await allowRequest("download", request.headers))) {
+    return new NextResponse("Demasiadas descargas seguidas. Espera un minuto.", { status: 429 });
+  }
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return invalid();
 
   const db = createAdminClient();

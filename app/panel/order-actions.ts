@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
-import { markRefunded, sendNewDownloadLink } from "@/lib/fulfillment";
+import { emailBlockedReason, markRefunded, sendNewDownloadLink } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPrice } from "@/lib/utils";
@@ -61,6 +61,9 @@ export async function resendDownload(id: string): Promise<ActionState> {
   if (!idSchema.safeParse(id).success) return fail("Pedido no encontrado.");
   const order = await paidOrder(id);
   if (!order) return fail("Solo se puede reenviar a pedidos pagados.");
+  if (emailBlockedReason(order.email)) {
+    return fail("No se puede enviar: verifica un dominio en Resend y cambia EMAIL_FROM (ver pestaña Stripe).");
+  }
 
   try {
     await sendNewDownloadLink({

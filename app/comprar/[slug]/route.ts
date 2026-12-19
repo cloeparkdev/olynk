@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { hasStripe, siteUrl } from "@/lib/env";
+import { allowRequest } from "@/lib/rate-limit";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -8,13 +9,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * se leen de la base en este momento: el navegador solo manda la dirección
  * del producto, así que nadie puede pagar menos editando la página.
  */
-export async function POST(_request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const back = (reason: string) =>
     NextResponse.redirect(`${siteUrl()}/p/${encodeURIComponent(slug)}?error=${reason}`, 303);
 
   if (!hasStripe) return back("pagos_inactivos");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return back("no_encontrado");
+  // Evita que un bot cree miles de sesiones de pago.
+  if (!(await allowRequest("checkout", request.headers))) return back("demasiados");
 
   const { data: product } = await createAdminClient()
     .from("products")

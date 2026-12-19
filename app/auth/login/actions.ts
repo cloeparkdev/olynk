@@ -1,7 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 import { hasSupabase, ownerEmail, siteUrl } from "@/lib/env";
+import { allowRequest } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = {
@@ -37,6 +39,14 @@ export async function sendMagicLink(
   const parsed = schema.safeParse({ email: formData.get("email") });
   if (!parsed.success) {
     return { status: "error", message: "Escribe un correo válido." };
+  }
+
+  // Cuenta todos los intentos, sean del dueño o no.
+  if (!(await allowRequest("login", await headers()))) {
+    return {
+      status: "error",
+      message: "Demasiados intentos. Espera unos minutos y vuelve a intentar.",
+    };
   }
 
   const sent: LoginState = {

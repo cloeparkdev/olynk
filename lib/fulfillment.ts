@@ -30,6 +30,14 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
   const existing = await db.from("downloads").select("id").eq("order_id", order.id).limit(1);
   if (existing.data?.length) return;
 
+  // Sin dominio verificado no se puede enviar: el comprador descarga desde la
+  // página de gracias. Se omite sin fallar para que Stripe no reintente días.
+  const blocked = emailBlockedReason(email);
+  if (blocked) {
+    console.warn(`[fulfill] correo omitido: ${blocked}`);
+    return;
+  }
+
   const product = order.products as unknown as { title: string } | null;
   await sendNewDownloadLink({
     orderId: order.id,
@@ -37,6 +45,19 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
     title: product?.title ?? "Tu compra",
     amount: formatPrice(amount, session.currency!),
   });
+}
+
+/**
+ * Motivo por el que no se puede mandar correo a esa dirección, o null.
+ * El remitente de prueba de Resend (resend.dev) solo entrega al dueño.
+ */
+export function emailBlockedReason(to: string): string | null {
+  if (!process.env.RESEND_API_KEY) return "falta RESEND_API_KEY";
+  const from = process.env.EMAIL_FROM || "onboarding@resend.dev";
+  if (from.includes("resend.dev") && to.toLowerCase() !== ownerEmail()) {
+    return "el remitente de prueba de Resend solo envía al dueño; verifica un dominio y cambia EMAIL_FROM";
+  }
+  return null;
 }
 
 /**
