@@ -4,6 +4,7 @@ import { CircleCheck, Download, Mail } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isCheckoutSessionId, paidOrderForSession, RECEIPT_HOURS } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
+import { RememberPurchase } from "./remember-purchase";
 
 export const metadata = { title: "Gracias por tu compra" };
 
@@ -32,9 +33,12 @@ async function Receipt({ sessionId }: { sessionId: string | undefined }) {
     );
   }
 
-  const product = order.products as unknown as { title: string } | null;
+  const product = order.products as unknown as { title: string; slug: string } | null;
   return (
     <div className="flex w-full flex-col gap-4">
+      {product?.slug && order.paid_at && (
+        <RememberPurchase slug={product.slug} session={sessionId} paidAt={order.paid_at} />
+      )}
       <div className="rounded-xl border bg-card p-4 text-left">
         <p className="text-xs text-muted-foreground">Compraste</p>
         <p className="font-medium">{product?.title ?? "Tu producto"}</p>

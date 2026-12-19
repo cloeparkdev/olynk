@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { hasStripe } from "@/lib/env";
 import type { PublicProduct } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
-import { BuyButton } from "./buy-button";
+import { BuyArea } from "./buy-area";
 
 export function ProductCard({ product, demo = false }: { product: PublicProduct; demo?: boolean }) {
   const href = `/p/${product.slug}`;
@@ -34,7 +34,7 @@ export function ProductCard({ product, demo = false }: { product: PublicProduct;
 
         <div className="flex items-center justify-between gap-3">
           <span className="font-mono text-sm font-semibold">{formatPrice(product.price_cents, product.currency)}</span>
-          <BuyButton slug={product.slug} enabled={hasStripe && !demo} className="w-32" />
+          <BuyArea slug={product.slug} enabled={hasStripe && !demo} className="w-32" compact />
         </div>
       </div>
     </article>

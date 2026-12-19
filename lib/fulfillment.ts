@@ -177,7 +177,7 @@ export const isCheckoutSessionId = (value: string) => /^cs_(test|live)_[A-Za-z0-
  */
 export async function paidOrderForSession(sessionId: string, stripe: () => Stripe) {
   const db = createAdminClient();
-  const select = "id, paid_at, email, products(title, file_path)";
+  const select = "id, paid_at, email, products(title, slug, file_path)";
   const found = await db.from("orders").select(select).eq("stripe_session_id", sessionId).eq("status", "paid").maybeSingle();
   if (found.data) return found.data;
 

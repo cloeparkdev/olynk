@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Download, Lock, Mail } from "lucide-react";
-import { BuyButton } from "@/components/public/buy-button";
+import { BuyArea } from "@/components/public/buy-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPublicPage } from "@/lib/data";
 import { hasStripe } from "@/lib/env";
@@ -36,7 +36,7 @@ async function Product({ slug }: { slug: string }) {
       <aside className="flex flex-col gap-4 md:sticky md:top-8 md:self-start">
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
           <p className="font-mono text-2xl font-semibold">{formatPrice(product.price_cents, product.currency)}</p>
-          <BuyButton slug={product.slug} enabled={hasStripe && !demo} label="Comprar ahora" />
+          <BuyArea slug={product.slug} enabled={hasStripe && !demo} label="Comprar ahora" />
           <Suspense fallback={null}>
             <CheckoutError />
           </Suspense>
