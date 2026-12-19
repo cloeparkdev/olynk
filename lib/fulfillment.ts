@@ -38,11 +38,12 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
     return;
   }
 
-  const product = order.products as unknown as { title: string } | null;
+  const product = order.products as unknown as { title: string; cover_url: string | null } | null;
   await sendNewDownloadLink({
     orderId: order.id,
     email,
     title: product?.title ?? "Tu compra",
+    coverUrl: product?.cover_url ?? null,
     amount: formatPrice(amount, session.currency!),
   });
 }
@@ -64,7 +65,13 @@ export function emailBlockedReason(to: string): string | null {
  * Crea un link de descarga nuevo y lo manda por correo. Si el correo falla,
  * borra el link y lanza error. Lo usan el webhook y "Reenviar link" del panel.
  */
-export async function sendNewDownloadLink(input: { orderId: string; email: string; title: string; amount: string }) {
+export async function sendNewDownloadLink(input: {
+  orderId: string;
+  email: string;
+  title: string;
+  amount: string;
+  coverUrl?: string | null;
+}) {
   const db = createAdminClient();
   const token = randomBytes(32).toString("base64url");
   const download = await db
@@ -83,6 +90,7 @@ export async function sendNewDownloadLink(input: { orderId: string; email: strin
     await sendDownloadEmail({
       to: input.email,
       title: input.title,
+      coverUrl: input.coverUrl ?? null,
       amount: input.amount,
       url: `${siteUrl()}/descargar/${token}`,
     });
@@ -128,7 +136,7 @@ export async function recordPaidOrder(session: Stripe.Checkout.Session) {
 
   const { data: order } = await db
     .from("orders")
-    .select("id, status, products(title)")
+    .select("id, status, products(title, cover_url)")
     .eq("stripe_session_id", session.id)
     .single();
   if (!order || order.status !== "paid") return null;
@@ -147,17 +155,23 @@ export async function markRefunded(paymentIntentId: string) {
   if (ids.length) await db.from("downloads").update({ revoked: true }).in("order_id", ids);
 }
 
-async function sendDownloadEmail(input: { to: string; title: string; amount: string; url: string }) {
+async function sendDownloadEmail(input: { to: string; title: string; amount: string; url: string; coverUrl: string | null }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("Falta RESEND_API_KEY.");
   const from = process.env.EMAIL_FROM || "Olynk <onboarding@resend.dev>";
   const title = escapeHtml(input.title);
+
+  // Solo portadas https (las de tu bucket público "covers").
+  const cover = input.coverUrl && /^https:\/\//.test(input.coverUrl)
+    ? `<img src="${escapeHtml(input.coverUrl)}" alt="" width="416" style="display:block;width:100%;max-width:416px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:0 0 24px;border:0">`
+    : "";
 
   const html = `<!doctype html>
 <html><body style="margin:0;background:#f6f6f6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:32px">
       <tr><td>
+        ${cover}
         <p style="margin:0 0 8px;font-size:13px;color:#666">Gracias por tu compra</p>
         <h1 style="margin:0 0 4px;font-size:20px;line-height:1.3">${title}</h1>
         <p style="margin:0 0 24px;font-size:14px;color:#666">Pagaste ${escapeHtml(input.amount)}</p>

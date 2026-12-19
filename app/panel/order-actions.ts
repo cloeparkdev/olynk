@@ -16,7 +16,7 @@ const idSchema = z.string().uuid();
 async function paidOrder(id: string) {
   const { data } = await createAdminClient()
     .from("orders")
-    .select("id, email, amount_cents, currency, status, stripe_payment_intent_id, products(title)")
+    .select("id, email, amount_cents, currency, status, stripe_payment_intent_id, products(title, cover_url)")
     .eq("id", id)
     .maybeSingle();
   return data?.status === "paid" ? data : null;
@@ -70,6 +70,7 @@ export async function resendDownload(id: string): Promise<ActionState> {
       orderId: order.id,
       email: order.email,
       title: (order.products as unknown as { title: string } | null)?.title ?? "Tu compra",
+      coverUrl: (order.products as unknown as { cover_url: string | null } | null)?.cover_url ?? null,
       amount: formatPrice(order.amount_cents, order.currency),
     });
   } catch (error) {
