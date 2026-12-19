@@ -19,13 +19,55 @@ const escapeHtml = (value: string) =>
  * falla, borra el link y lanza error para que Stripe reintente.
  */
 export async function fulfillCheckout(session: Stripe.Checkout.Session) {
-  if (session.payment_status !== "paid") return;
+  const order = await recordPaidOrder(session);
+  if (!order) return;
+  const db = createAdminClient();
+  // recordPaidOrder ya validó que existan.
+  const email = session.customer_details!.email!.toLowerCase();
+  const amount = session.amount_total!;
 
+  // Si ya se entregó (reintento de Stripe), no mandar otro correo.
+  const existing = await db.from("downloads").select("id").eq("order_id", order.id).limit(1);
+  if (existing.data?.length) return;
+
+  const token = randomBytes(32).toString("base64url");
+  const download = await db
+    .from("downloads")
+    .insert({
+      order_id: order.id,
+      token_hash: hashToken(token),
+      expires_at: new Date(Date.now() + DOWNLOAD_DAYS * 86_400_000).toISOString(),
+      max_uses: DOWNLOAD_MAX_USES,
+    })
+    .select("id")
+    .single();
+  if (download.error || !download.data) throw new Error("No se pudo crear el link de descarga.");
+
+  const product = order.products as unknown as { title: string } | null;
+  try {
+    await sendDownloadEmail({
+      to: email,
+      title: product?.title ?? "Tu compra",
+      amount: formatPrice(amount, session.currency!),
+      url: `${siteUrl()}/descargar/${token}`,
+    });
+  } catch (error) {
+    await db.from("downloads").delete().eq("id", download.data.id);
+    throw error;
+  }
+}
+
+/**
+ * Guarda el pedido pagado una sola vez (aunque lo llamen el webhook y la
+ * página de gracias al mismo tiempo) y lo devuelve. null si no está pagado.
+ */
+export async function recordPaidOrder(session: Stripe.Checkout.Session) {
+  if (session.payment_status !== "paid") return null;
   const productId = session.metadata?.product_id;
   const email = session.customer_details?.email?.toLowerCase();
   if (!productId || !email || !session.amount_total || !session.currency) {
     console.error("[fulfill] sesión incompleta", session.id);
-    return;
+    return null;
   }
 
   const db = createAdminClient();
@@ -54,37 +96,9 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
     .select("id, status, products(title)")
     .eq("stripe_session_id", session.id)
     .single();
-  if (!order || order.status !== "paid") return;
+  if (!order || order.status !== "paid") return null;
+  return order as { id: string; status: string; products: unknown };
 
-  // Si ya se entregó (reintento de Stripe), no mandar otro correo.
-  const existing = await db.from("downloads").select("id").eq("order_id", order.id).limit(1);
-  if (existing.data?.length) return;
-
-  const token = randomBytes(32).toString("base64url");
-  const download = await db
-    .from("downloads")
-    .insert({
-      order_id: order.id,
-      token_hash: hashToken(token),
-      expires_at: new Date(Date.now() + DOWNLOAD_DAYS * 86_400_000).toISOString(),
-      max_uses: DOWNLOAD_MAX_USES,
-    })
-    .select("id")
-    .single();
-  if (download.error || !download.data) throw new Error("No se pudo crear el link de descarga.");
-
-  const product = order.products as unknown as { title: string } | null;
-  try {
-    await sendDownloadEmail({
-      to: email,
-      title: product?.title ?? "Tu compra",
-      amount: formatPrice(session.amount_total, session.currency),
-      url: `${siteUrl()}/descargar/${token}`,
-    });
-  } catch (error) {
-    await db.from("downloads").delete().eq("id", download.data.id);
-    throw error;
-  }
 }
 
 /** Reembolso: marca el pedido y desactiva sus links de descarga. */
@@ -138,4 +152,24 @@ async function sendDownloadEmail(input: { to: string; title: string; amount: str
   if (!response.ok) {
     throw new Error(`Resend respondió ${response.status}: ${(await response.text()).slice(0, 200)}`);
   }
+}
+
+/** Ventana para descargar desde la página de gracias, sin depender del correo. */
+export const RECEIPT_HOURS = 24;
+export const isCheckoutSessionId = (value: string) => /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(value);
+
+/**
+ * Pedido pagado de una sesión de Checkout. Si el webhook todavía no llegó,
+ * se confirma el pago directo con Stripe y se guarda el pedido.
+ */
+export async function paidOrderForSession(sessionId: string, stripe: () => Stripe) {
+  const db = createAdminClient();
+  const select = "id, paid_at, email, products(title, file_path)";
+  const found = await db.from("orders").select(select).eq("stripe_session_id", sessionId).eq("status", "paid").maybeSingle();
+  if (found.data) return found.data;
+
+  const session = await stripe().checkout.sessions.retrieve(sessionId);
+  if (!(await recordPaidOrder(session))) return null;
+  const saved = await db.from("orders").select(select).eq("stripe_session_id", sessionId).eq("status", "paid").maybeSingle();
+  return saved.data;
 }
