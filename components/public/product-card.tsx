@@ -17,8 +17,8 @@ export function ProductCard({
 }) {
   const href = `/p/${product.slug}`;
   return (
-    <article data-ripple className={cn("group overflow-hidden rounded-2xl bg-card", featured && "md:grid md:grid-cols-[1.35fr_1fr]")}>
-      <Link href={href} className="block overflow-hidden" tabIndex={-1} aria-hidden>
+    <article data-ripple className={cn("group overflow-hidden rounded-2xl bg-card transition-colors hover:bg-card/80", featured && "md:grid md:grid-cols-[1.35fr_1fr]")}>
+      <div className="block overflow-hidden">
         {product.cover_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={product.cover_url} alt="" className={cn("aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]", featured && "md:h-full")} />
@@ -27,7 +27,7 @@ export function ProductCard({
             <DownloadIcon size={26} className="text-muted-foreground" />
           </div>
         )}
-      </Link>
+      </div>
 
       <div className={cn("flex flex-col gap-4 p-5", featured && "md:justify-between md:p-6")}>
         <div className="flex flex-col gap-1.5">
@@ -37,7 +37,7 @@ export function ProductCard({
             </span>
           )}
           <h3 className="text-base font-bold leading-snug">
-            <Link href={href} className="hover:underline">
+            <Link href={href} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
               {product.title}
             </Link>
           </h3>
@@ -48,7 +48,9 @@ export function ProductCard({
 
         <div className="flex items-center justify-between gap-3">
           <span className="text-base font-bold tabular-nums">{formatPrice(product.price_cents, product.currency)}</span>
-          <BuyArea slug={product.slug} enabled={hasStripe && !demo} className="w-32" compact />
+          <div className="relative z-10">
+            <BuyArea slug={product.slug} enabled={hasStripe && !demo} className="w-32" compact />
+          </div>
         </div>
       </div>
     </article>
