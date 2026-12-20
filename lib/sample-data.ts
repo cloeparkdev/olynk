@@ -8,6 +8,8 @@ export const samplePage: PublicPage = {
     bio: "Ilustradora. Comparto mis pinceles, plantillas y guías para que vivas de tu arte.",
     avatar_url: null,
     cover_url: null,
+    accent: null,
+    default_theme: "system",
     socials: [
       { network: "instagram", url: "https://instagram.com" },
       { network: "youtube", url: "https://youtube.com" },

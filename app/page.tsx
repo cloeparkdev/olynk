@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/public/product-card";
 import { ProductRow } from "@/components/public/product-row";
 import { ProfileHeader } from "@/components/public/profile-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { accentStyle } from "@/lib/accent";
 import { getPublicPage } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +19,7 @@ export default async function Home() {
   const { profile, links, products, demo } = await getPublicPage();
 
   return (
-    <div className="min-h-svh">
+    <div className="min-h-svh" style={accentStyle(profile.accent)}>
       {demo && (
         <div className="border-b bg-muted px-4 py-2 text-center text-xs text-muted-foreground">
           Modo demo: datos de ejemplo. Conecta Supabase para ver tu página.

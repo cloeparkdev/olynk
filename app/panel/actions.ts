@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
+import { isAccent } from "@/lib/accent";
 import { PUBLIC_PAGE_TAG } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -152,6 +153,32 @@ async function removeStoredImage(url: string | null) {
   const index = url.indexOf(marker);
   if (index === -1) return;
   await createAdminClient().storage.from("covers").remove([url.slice(index + marker.length)]);
+}
+
+// Estilo ---------------------------------------------------------------------
+
+const styleSchema = z.object({
+  accent: z.string().trim().toLowerCase().refine(isAccent, "Elige un color válido."),
+  default_theme: z.enum(["system", "light", "dark"]),
+});
+
+export async function updateStyle(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireOwner();
+  const parsed = styleSchema.safeParse({
+    accent: formData.get("accent"),
+    default_theme: formData.get("default_theme"),
+  });
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Revisa los datos.");
+
+  const { error } = await createAdminClient().from("profile").update(parsed.data).eq("id", 1);
+  // 42703: columna inexistente en Postgres; PGRST204: columna desconocida para la API.
+  if (error?.code === "42703" || error?.code === "PGRST204") {
+    return fail("Falta la migración del estilo. Corre 20261221000000_profile_style.sql en Supabase.");
+  }
+  if (error) return fail("No se pudo guardar. Intenta de nuevo.");
+
+  updateTag(PUBLIC_PAGE_TAG);
+  return ok("Estilo guardado");
 }
 
 // Links ----------------------------------------------------------------------

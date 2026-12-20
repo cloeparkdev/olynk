@@ -45,6 +45,8 @@ export async function getPublicPage(): Promise<PublicPage> {
       bio: "",
       avatar_url: null,
       cover_url: null,
+      accent: null,
+      default_theme: "system",
       socials: [],
     },
     links: links.data ?? [],
@@ -52,23 +54,31 @@ export async function getPublicPage(): Promise<PublicPage> {
   };
 }
 
-const PROFILE_COLUMNS = "display_name, bio, avatar_url, cover_url, socials";
-const PROFILE_COLUMNS_V1 = "display_name, bio, avatar_url, socials";
+// De la más nueva a la más vieja: así funciona aunque falten migraciones.
+const PROFILE_COLUMN_SETS = [
+  "display_name, bio, avatar_url, cover_url, accent, default_theme, socials",
+  "display_name, bio, avatar_url, cover_url, socials",
+  "display_name, bio, avatar_url, socials",
+];
+const PROFILE_DEFAULTS = { cover_url: null, accent: null, default_theme: "system" };
 
 /**
- * Lee el perfil con la portada. Si la instalación aún no corrió la migración
- * de la portada (columna inexistente, código 42703), lo lee sin ella.
+ * Lee el perfil con todas sus columnas. Si a la instalación le faltan
+ * migraciones (columna inexistente, código 42703), prueba con menos columnas
+ * y rellena lo que falte con valores por defecto.
  */
 export async function selectProfile<T extends { data: unknown; error: { code?: string } | null }>(
   query: (columns: string) => PromiseLike<T>,
 ): Promise<T> {
-  const result = await query(PROFILE_COLUMNS);
-  if (result.error?.code !== "42703") return result;
-  const fallback = await query(PROFILE_COLUMNS_V1);
-  if (fallback.data && typeof fallback.data === "object") {
-    (fallback.data as Record<string, unknown>).cover_url = null;
+  let result = await query(PROFILE_COLUMN_SETS[0]);
+  for (const columns of PROFILE_COLUMN_SETS.slice(1)) {
+    if (result.error?.code !== "42703") break;
+    result = await query(columns);
   }
-  return fallback;
+  if (result.data && typeof result.data === "object") {
+    result.data = { ...PROFILE_DEFAULTS, ...(result.data as object) } as T["data"];
+  }
+  return result;
 }
 
 /** Un producto publicado por su dirección, desde la misma caché de la página. */

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { getPublicPage } from "@/lib/data";
 import { siteUrl } from "@/lib/env";
 import "./globals.css";
 
@@ -22,7 +23,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export default function RootLayout({
+/** Tema con el que abre la página si el visitante no eligió uno (lo decide el creador). */
+async function defaultTheme(): Promise<"system" | "light" | "dark"> {
+  try {
+    return (await getPublicPage()).profile.default_theme ?? "system";
+  } catch {
+    return "system";
+  }
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -34,7 +44,7 @@ export default function RootLayout({
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme={await defaultTheme()}
           enableSystem
           disableTransitionOnChange
         >

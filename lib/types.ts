@@ -9,6 +9,10 @@ export type Profile = {
   avatar_url: string | null;
   /** Imagen ancha de arriba. null si no hay (o falta la migración). */
   cover_url: string | null;
+  /** Color de acento: "#rrggbb", "contrast" (blanco y negro) o null (indigo de Olynk). */
+  accent: string | null;
+  /** Tema con el que abre la página si el visitante no eligió uno. */
+  default_theme: "system" | "light" | "dark";
   socials: Social[];
 };
 

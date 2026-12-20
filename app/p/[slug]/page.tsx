@@ -1,3 +1,4 @@
+import { AccentScope } from "@/components/public/accent-scope";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -92,15 +93,17 @@ function ProductSkeleton() {
 
 export default function Page({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 pb-16 pt-8">
-      <Link href="/" className="mb-6 inline-block font-mono text-xs text-muted-foreground hover:text-foreground">
-        ← volver
-      </Link>
-      <Suspense fallback={<ProductSkeleton />}>
-        {params.then(({ slug }) => (
-          <Product slug={slug} />
-        ))}
-      </Suspense>
-    </main>
+    <AccentScope>
+      <main className="mx-auto w-full max-w-4xl px-5 pb-16 pt-8">
+        <Link href="/" className="mb-6 inline-block font-mono text-xs text-muted-foreground hover:text-foreground">
+          ← volver
+        </Link>
+        <Suspense fallback={<ProductSkeleton />}>
+          {params.then(({ slug }) => (
+            <Product slug={slug} />
+          ))}
+        </Suspense>
+      </main>
+    </AccentScope>
   );
 }

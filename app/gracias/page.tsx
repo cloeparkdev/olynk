@@ -1,3 +1,4 @@
+import { AccentScope } from "@/components/public/accent-scope";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DoneIcon, DownloadIcon, MailIcon } from "@/components/icons";
@@ -45,7 +46,7 @@ async function Receipt({ sessionId }: { sessionId: string | undefined }) {
       </div>
       <a
         href={`/descargar/compra/${sessionId}`}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground transition-opacity hover:opacity-90"
       >
         <DownloadIcon className="size-4" aria-hidden /> Descargar ahora
       </a>
@@ -60,26 +61,28 @@ async function Receipt({ sessionId }: { sessionId: string | undefined }) {
 
 export default function Page({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <DoneIcon className="size-10 text-success" aria-hidden />
-        <h1 className="text-xl font-semibold tracking-tight">¡Gracias por tu compra!</h1>
-        <Suspense
-          fallback={
-            <div className="flex w-full flex-col gap-3" role="status" aria-label="Confirmando pago">
-              <Skeleton className="h-16 w-full rounded-xl" />
-              <Skeleton className="h-11 w-full" />
-            </div>
-          }
-        >
-          {searchParams.then(({ session_id }) => (
-            <Receipt sessionId={session_id} />
-          ))}
-        </Suspense>
-        <Link href="/" className="text-sm font-medium underline underline-offset-4">
-          Volver a la página
-        </Link>
-      </div>
-    </main>
+    <AccentScope>
+      <main className="flex min-h-svh items-center justify-center p-6">
+        <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
+          <DoneIcon className="size-10 text-success" aria-hidden />
+          <h1 className="text-xl font-semibold tracking-tight">¡Gracias por tu compra!</h1>
+          <Suspense
+            fallback={
+              <div className="flex w-full flex-col gap-3" role="status" aria-label="Confirmando pago">
+                <Skeleton className="h-16 w-full rounded-xl" />
+                <Skeleton className="h-11 w-full" />
+              </div>
+            }
+          >
+            {searchParams.then(({ session_id }) => (
+              <Receipt sessionId={session_id} />
+            ))}
+          </Suspense>
+          <Link href="/" className="text-sm font-medium underline underline-offset-4">
+            Volver a la página
+          </Link>
+        </div>
+      </main>
+    </AccentScope>
   );
 }
