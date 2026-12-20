@@ -7,6 +7,7 @@ export const samplePage: PublicPage = {
     display_name: "Ana Torres",
     bio: "Ilustradora. Comparto mis pinceles, plantillas y guías para que vivas de tu arte.",
     avatar_url: null,
+    cover_url: null,
     socials: [
       { network: "instagram", url: "https://instagram.com" },
       { network: "youtube", url: "https://youtube.com" },

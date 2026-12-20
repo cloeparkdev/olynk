@@ -1,5 +1,6 @@
 import "server-only";
 import { requireOwner } from "./auth";
+import { selectProfile } from "./data";
 import { createAdminClient } from "./supabase/admin";
 import type { Profile } from "./types";
 
@@ -20,11 +21,7 @@ export async function getPanelData(): Promise<{
   const db = createAdminClient();
 
   const [profile, links] = await Promise.all([
-    db
-      .from("profile")
-      .select("display_name, bio, avatar_url, socials")
-      .eq("id", 1)
-      .single(),
+    selectProfile((columns) => db.from("profile").select(columns).eq("id", 1).single()),
     db
       .from("links")
       .select("id, title, url, position, active")
@@ -35,7 +32,7 @@ export async function getPanelData(): Promise<{
   if (profile.error) throw new Error(profile.error.message);
   if (links.error) throw new Error(links.error.message);
 
-  return { profile: profile.data as Profile, links: links.data ?? [] };
+  return { profile: profile.data as unknown as Profile, links: links.data ?? [] };
 }
 
 export type PanelProduct = {

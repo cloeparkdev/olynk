@@ -9,11 +9,13 @@ export function BuyButton({
   enabled,
   label = "Comprar",
   className,
+  size = "md",
 }: {
   slug: string;
   enabled: boolean;
   label?: string;
   className?: string;
+  size?: "sm" | "md";
 }) {
   return (
     <form action={`/comprar/${slug}`} method="post" className={className}>
@@ -22,7 +24,8 @@ export function BuyButton({
         disabled={!enabled}
         title={enabled ? undefined : "Los pagos aún no están activos"}
         className={cn(
-          "inline-flex h-10 w-full items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
+          size === "sm" ? "h-9 px-4 text-[13px]" : "h-11 px-5 text-sm",
+          "inline-flex w-full items-center justify-center rounded-full bg-brand font-bold text-brand-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:cursor-not-allowed disabled:opacity-60",
         )}

@@ -68,24 +68,36 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   return ok("Cambios guardados");
 }
 
-const AVATAR_TYPES: Record<string, string> = {
+const IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
-const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 
-export async function uploadAvatar(_prev: ActionState, formData: FormData): Promise<ActionState> {
+/** Foto de perfil (cuadrada) y portada (ancha). Las dos van al bucket público "covers". */
+const PROFILE_IMAGES = {
+  avatar: { field: "avatar_url", folder: "avatar", maxBytes: 2 * 1024 * 1024, label: "foto" },
+  cover: { field: "cover_url", folder: "profile-cover", maxBytes: 4 * 1024 * 1024, label: "portada" },
+} as const;
+type ProfileImage = keyof typeof PROFILE_IMAGES;
+
+async function uploadProfileImage(kind: ProfileImage, formData: FormData): Promise<ActionState> {
   await requireOwner();
+  const { field, folder, maxBytes, label } = PROFILE_IMAGES[kind];
 
-  const file = formData.get("avatar");
+  const file = formData.get(kind);
   if (!(file instanceof File) || file.size === 0) return fail("Elige una imagen.");
-  const ext = AVATAR_TYPES[file.type];
+  const ext = IMAGE_TYPES[file.type];
   if (!ext) return fail("Usa una imagen JPG, PNG o WebP.");
-  if (file.size > AVATAR_MAX_BYTES) return fail("La imagen pesa más de 2 MB.");
+  if (file.size > maxBytes) return fail(`La imagen pesa más de ${maxBytes / 1024 / 1024} MB.`);
 
   const db = createAdminClient();
-  const path = `avatar/${randomUUID()}.${ext}`;
+  const previous = await db.from("profile").select(field).eq("id", 1).single();
+  if (previous.error?.code === "42703") {
+    return fail("Falta la migración de la portada. Corre 20261220000000_profile_cover.sql en Supabase.");
+  }
+
+  const path = `${folder}/${randomUUID()}.${ext}`;
   const upload = await db.storage.from("covers").upload(path, file, {
     contentType: file.type,
     cacheControl: "31536000",
@@ -93,28 +105,48 @@ export async function uploadAvatar(_prev: ActionState, formData: FormData): Prom
   if (upload.error) return fail("No se pudo subir la imagen.");
 
   const { data } = db.storage.from("covers").getPublicUrl(path);
-  const previous = await db.from("profile").select("avatar_url").eq("id", 1).single();
-  const { error } = await db.from("profile").update({ avatar_url: data.publicUrl }).eq("id", 1);
-  if (error) return fail("No se pudo guardar la foto.");
+  const { error } = await db.from("profile").update({ [field]: data.publicUrl }).eq("id", 1);
+  if (error) {
+    await db.storage.from("covers").remove([path]);
+    return fail(`No se pudo guardar la ${label}.`);
+  }
 
-  await removeStoredAvatar(previous.data?.avatar_url ?? null);
+  const old = (previous.data as Record<string, string | null> | null)?.[field] ?? null;
+  await removeStoredImage(old);
   updateTag(PUBLIC_PAGE_TAG);
-  return ok("Foto actualizada");
+  return ok(kind === "avatar" ? "Foto actualizada" : "Portada actualizada");
+}
+
+async function removeProfileImage(kind: ProfileImage): Promise<ActionState> {
+  await requireOwner();
+  const { field, label } = PROFILE_IMAGES[kind];
+  const db = createAdminClient();
+  const previous = await db.from("profile").select(field).eq("id", 1).single();
+  const { error } = await db.from("profile").update({ [field]: null }).eq("id", 1);
+  if (error) return fail(`No se pudo quitar la ${label}.`);
+  await removeStoredImage((previous.data as Record<string, string | null> | null)?.[field] ?? null);
+  updateTag(PUBLIC_PAGE_TAG);
+  return ok(kind === "avatar" ? "Foto eliminada" : "Portada eliminada");
+}
+
+export async function uploadAvatar(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return uploadProfileImage("avatar", formData);
 }
 
 export async function removeAvatar(): Promise<ActionState> {
-  await requireOwner();
-  const db = createAdminClient();
-  const previous = await db.from("profile").select("avatar_url").eq("id", 1).single();
-  const { error } = await db.from("profile").update({ avatar_url: null }).eq("id", 1);
-  if (error) return fail("No se pudo quitar la foto.");
-  await removeStoredAvatar(previous.data?.avatar_url ?? null);
-  updateTag(PUBLIC_PAGE_TAG);
-  return ok("Foto eliminada");
+  return removeProfileImage("avatar");
 }
 
-/** Borra del bucket la foto anterior si era nuestra (no si es una URL externa). */
-async function removeStoredAvatar(url: string | null) {
+export async function uploadProfileCover(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return uploadProfileImage("cover", formData);
+}
+
+export async function removeProfileCover(): Promise<ActionState> {
+  return removeProfileImage("cover");
+}
+
+/** Borra del bucket la imagen anterior si era nuestra (no si es una URL externa). */
+async function removeStoredImage(url: string | null) {
   if (!url) return;
   const marker = "/storage/v1/object/public/covers/";
   const index = url.indexOf(marker);

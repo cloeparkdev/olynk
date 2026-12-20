@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { AlertIcon, DoneIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /** Encabezado de página del panel. */
@@ -40,7 +40,7 @@ export function Field({
 export function StatusText({ status, message }: { status: string; message: string }) {
   if (status === "idle" || !message) return null;
   const error = status === "error";
-  const Icon = error ? CircleAlert : CircleCheck;
+  const Icon = error ? AlertIcon : DoneIcon;
   return (
     <p
       role={error ? "alert" : "status"}

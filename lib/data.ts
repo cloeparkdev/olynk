@@ -22,11 +22,7 @@ export async function getPublicPage(): Promise<PublicPage> {
 
   const supabase = createPublicClient();
   const [profile, links, products] = await Promise.all([
-    supabase
-      .from("profile")
-      .select("display_name, bio, avatar_url, socials")
-      .eq("id", 1)
-      .maybeSingle(),
+    selectProfile((columns) => supabase.from("profile").select(columns).eq("id", 1).maybeSingle()),
     supabase
       .from("links")
       .select("id, title, url")
@@ -48,11 +44,31 @@ export async function getPublicPage(): Promise<PublicPage> {
       display_name: "Mi página",
       bio: "",
       avatar_url: null,
+      cover_url: null,
       socials: [],
     },
     links: links.data ?? [],
     products: products.data ?? [],
   };
+}
+
+const PROFILE_COLUMNS = "display_name, bio, avatar_url, cover_url, socials";
+const PROFILE_COLUMNS_V1 = "display_name, bio, avatar_url, socials";
+
+/**
+ * Lee el perfil con la portada. Si la instalación aún no corrió la migración
+ * de la portada (columna inexistente, código 42703), lo lee sin ella.
+ */
+export async function selectProfile<T extends { data: unknown; error: { code?: string } | null }>(
+  query: (columns: string) => PromiseLike<T>,
+): Promise<T> {
+  const result = await query(PROFILE_COLUMNS);
+  if (result.error?.code !== "42703") return result;
+  const fallback = await query(PROFILE_COLUMNS_V1);
+  if (fallback.data && typeof fallback.data === "object") {
+    (fallback.data as Record<string, unknown>).cover_url = null;
+  }
+  return fallback;
 }
 
 /** Un producto publicado por su dirección, desde la misma caché de la página. */

@@ -15,7 +15,7 @@ function FieldRow({ tall = false }: { tall?: boolean }) {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl border bg-card">{children}</div>;
+  return <div className="rounded-2xl bg-card">{children}</div>;
 }
 
 export function OwnerBarSkeleton() {
@@ -55,7 +55,7 @@ function ListRows({ count, thumb = false }: { count: number; thumb?: boolean }) 
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-xl border bg-card p-2 pl-3">
+        <div key={i} className="flex items-center gap-3 rounded-2xl bg-card p-2 pl-3">
           {thumb && <Skeleton className="h-12 w-20 shrink-0" />}
           <div className="flex flex-1 flex-col gap-2 py-1">
             <Skeleton className="h-4 w-2/5" />
@@ -71,7 +71,7 @@ function ListRows({ count, thumb = false }: { count: number; thumb?: boolean }) 
 export function ListSkeleton({ thumb = false }: { thumb?: boolean }) {
   return (
     <div className="flex flex-col gap-6" role="status" aria-label="Cargando">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+      <div className="flex flex-col gap-3 rounded-2xl bg-card p-5">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-9 w-full" />
       </div>
@@ -114,7 +114,7 @@ export function OrdersSkeleton() {
     <div className="flex flex-col gap-6" role="status" aria-label="Cargando">
       <div className="grid gap-3 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+          <div key={i} className="flex flex-col gap-2 rounded-2xl bg-card p-4">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-6 w-24" />
           </div>
@@ -122,7 +122,7 @@ export function OrdersSkeleton() {
       </div>
       <div className="flex flex-col gap-3">
         <Skeleton className="h-4 w-24" />
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="divide-y divide-border rounded-2xl bg-card">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-3 px-4 py-3">
               <div className="flex flex-1 flex-col gap-2">

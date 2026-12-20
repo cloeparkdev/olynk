@@ -7,6 +7,8 @@ export type Profile = {
   display_name: string;
   bio: string;
   avatar_url: string | null;
+  /** Imagen ancha de arriba. null si no hay (o falta la migración). */
+  cover_url: string | null;
   socials: Social[];
 };
 

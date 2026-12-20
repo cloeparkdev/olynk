@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, EditIcon, EyeIcon, HiddenIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -39,7 +39,7 @@ export function LinksManager({ links }: { links: PanelLink[] }) {
         </div>
 
         {links.length === 0 ? (
-          <div className="rounded-xl border border-dashed px-5 py-10 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-foreground/10 px-5 py-10 text-center">
             <p className="text-sm font-medium">Todavía no tienes links</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Agrega el primero arriba: tu portafolio, tu canal o tu WhatsApp.
@@ -80,7 +80,7 @@ function NewLinkForm() {
   }, [state]);
 
   return (
-    <form ref={formRef} action={action} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+    <form ref={formRef} action={action} className="flex flex-col gap-3 rounded-2xl bg-card p-5">
       <p className="text-sm font-medium">Agregar link</p>
       <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto]">
         <Input name="title" aria-label="Título" placeholder="Título, ej. Mi portafolio" maxLength={80} required />
@@ -120,7 +120,7 @@ function LinkRow({
 
   if (editing) {
     return (
-      <li className="rounded-xl border bg-card p-4">
+      <li className="rounded-2xl bg-card p-4">
         <form action={action} className="flex flex-col gap-3">
           <input type="hidden" name="id" value={link.id} />
           <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr]">
@@ -142,7 +142,7 @@ function LinkRow({
   }
 
   return (
-    <li className={cn("flex items-center gap-3 rounded-xl border bg-card py-2 pl-4 pr-2", !link.active && "bg-muted/50")}>
+    <li className={cn("flex items-center gap-3 rounded-2xl bg-card py-2 pl-4 pr-2", !link.active && "bg-muted/50")}>
       <div className="min-w-0 flex-1">
         <p className={cn("truncate text-sm font-medium", !link.active && "text-muted-foreground")}>
           {link.title}
@@ -156,10 +156,10 @@ function LinkRow({
       </div>
       <div className="flex shrink-0 items-center">
         <Button variant="ghost" size="icon" aria-label="Subir" disabled={first || busy} onClick={() => onMove("up")}>
-          <ArrowUp />
+          <ArrowUpIcon />
         </Button>
         <Button variant="ghost" size="icon" aria-label="Bajar" disabled={last || busy} onClick={() => onMove("down")}>
-          <ArrowDown />
+          <ArrowDownIcon />
         </Button>
         <Button
           variant="ghost"
@@ -169,10 +169,10 @@ function LinkRow({
           disabled={busy}
           onClick={onToggle}
         >
-          {link.active ? <Eye /> : <EyeOff />}
+          {link.active ? <EyeIcon /> : <HiddenIcon />}
         </Button>
         <Button variant="ghost" size="icon" aria-label="Editar" disabled={busy} onClick={() => setEditing(true)}>
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           variant="ghost"
@@ -182,7 +182,7 @@ function LinkRow({
           onClick={onDelete}
           className="hover:text-destructive"
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     </li>

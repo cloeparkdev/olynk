@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Download, Lock, Mail } from "lucide-react";
+import { DownloadIcon, LockIcon, MailIcon } from "@/components/icons";
 import { BuyArea } from "@/components/public/buy-area";
+import { OwnerShortcut } from "@/components/public/owner-shortcut";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPublicPage } from "@/lib/data";
 import { hasStripe } from "@/lib/env";
@@ -17,16 +18,23 @@ async function Product({ slug }: { slug: string }) {
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_320px] md:gap-10">
       <div className="flex flex-col gap-6">
-        {product.cover_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.cover_url} alt="" className="aspect-[16/9] w-full rounded-xl object-cover ring-1 ring-border" />
-        ) : (
-          <div className="flex aspect-[16/9] w-full items-center justify-center rounded-xl bg-muted bg-[radial-gradient(circle_at_30%_20%,hsl(var(--brand)/0.22),transparent_60%)]">
-            <Download className="size-8 text-muted-foreground" />
-          </div>
-        )}
+        <div className="relative">
+          {product.cover_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={product.cover_url} alt="" className="aspect-[16/9] w-full rounded-2xl object-cover" />
+          ) : (
+            <div className="flex aspect-[16/9] w-full items-center justify-center rounded-2xl bg-card bg-[radial-gradient(circle_at_30%_20%,hsl(var(--brand)/0.22),transparent_60%)]">
+              <DownloadIcon className="size-8 text-muted-foreground" />
+            </div>
+          )}
+          {!demo && (
+            <div className="absolute right-3 top-3">
+              <OwnerShortcut variant="inline" href={`/panel/productos/${product.id}`} label="Editar producto" />
+            </div>
+          )}
+        </div>
         <div className="flex flex-col gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{product.title}</h1>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight">{product.title}</h1>
           {product.description && (
             <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>
           )}
@@ -34,7 +42,7 @@ async function Product({ slug }: { slug: string }) {
       </div>
 
       <aside className="flex flex-col gap-4 md:sticky md:top-8 md:self-start">
-        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+        <div className="flex flex-col gap-4 rounded-2xl bg-card p-5">
           <p className="font-mono text-2xl font-semibold">{formatPrice(product.price_cents, product.currency)}</p>
           <BuyArea slug={product.slug} enabled={hasStripe && !demo} label="Comprar ahora" />
           <Suspense fallback={null}>
@@ -42,15 +50,15 @@ async function Product({ slug }: { slug: string }) {
           </Suspense>
           <ul className="flex flex-col gap-2 border-t pt-4 text-[13px] text-muted-foreground">
             <li className="flex items-center gap-2">
-              <Lock className="size-3.5 shrink-0" aria-hidden /> Pago seguro con Stripe
+              <LockIcon className="size-3.5 shrink-0" aria-hidden /> Pago seguro con Stripe
             </li>
             <li className="flex items-center gap-2">
-              <Mail className="size-3.5 shrink-0" aria-hidden /> Recibes el link de descarga por correo
+              <MailIcon className="size-3.5 shrink-0" aria-hidden /> Recibes el link de descarga por correo
             </li>
           </ul>
         </div>
 
-        <Link href="/" className="flex items-center gap-3 rounded-xl border p-3 transition-colors hover:bg-accent">
+        <Link href="/" className="flex items-center gap-3 rounded-2xl bg-card p-3 transition-colors hover:bg-secondary">
           {profile.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.avatar_url} alt="" className="size-9 rounded-full object-cover" />

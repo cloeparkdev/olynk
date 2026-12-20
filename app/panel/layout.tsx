@@ -27,7 +27,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
               <Link
                 href="/"
                 target="_blank"
-                className="rounded-md border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                className="rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 ver mi página ↗
               </Link>

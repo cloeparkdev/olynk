@@ -53,10 +53,11 @@ export default {
         ring: "hsl(var(--ring))",
       },
       borderRadius: {
-        xl: "var(--radius)",
-        lg: "calc(var(--radius) - 2px)",
-        md: "6px",
-        sm: "4px",
+        "2xl": "var(--radius)",
+        xl: "16px",
+        lg: "12px",
+        md: "10px",
+        sm: "6px",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],

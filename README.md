@@ -118,3 +118,5 @@ Olynk está pensado para creadores individuales sobre planes gratis. Si tu proye
 ## Licencia
 
 [MIT](LICENSE)
+
+Iconos: [Solar Icons](https://solar-icons.dev) por 480 Design (CC BY 4.0) y logos de plataformas de [Simple Icons](https://simpleicons.org) (CC0). Las marcas pertenecen a sus dueños.

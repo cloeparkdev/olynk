@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { CircleCheck, Download, Mail } from "lucide-react";
+import { DoneIcon, DownloadIcon, MailIcon } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isCheckoutSessionId, paidOrderForSession, RECEIPT_HOURS } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
@@ -39,7 +39,7 @@ async function Receipt({ sessionId }: { sessionId: string | undefined }) {
       {product?.slug && order.paid_at && (
         <RememberPurchase slug={product.slug} session={sessionId} paidAt={order.paid_at} />
       )}
-      <div className="rounded-xl border bg-card p-4 text-left">
+      <div className="rounded-2xl bg-card p-4 text-left">
         <p className="text-xs text-muted-foreground">Compraste</p>
         <p className="font-medium">{product?.title ?? "Tu producto"}</p>
       </div>
@@ -47,10 +47,10 @@ async function Receipt({ sessionId }: { sessionId: string | undefined }) {
         href={`/descargar/compra/${sessionId}`}
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90"
       >
-        <Download className="size-4" aria-hidden /> Descargar ahora
+        <DownloadIcon className="size-4" aria-hidden /> Descargar ahora
       </a>
       <p className="flex items-start gap-2 text-left text-[13px] leading-relaxed text-muted-foreground">
-        <Mail className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <MailIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         También te enviamos el link a {maskEmail(order.email)}. Este botón funciona {RECEIPT_HOURS} horas; el
         del correo, 7 días.
       </p>
@@ -62,7 +62,7 @@ export default function Page({ searchParams }: { searchParams: Promise<{ session
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
       <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <CircleCheck className="size-10 text-success" aria-hidden />
+        <DoneIcon className="size-10 text-success" aria-hidden />
         <h1 className="text-xl font-semibold tracking-tight">¡Gracias por tu compra!</h1>
         <Suspense
           fallback={

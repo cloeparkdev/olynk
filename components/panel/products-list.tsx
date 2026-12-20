@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, FileCheck2, FileX2, ImageIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, FileCheckIcon, FileMissingIcon, ImageIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/app/panel/actions";
@@ -30,7 +30,7 @@ export function ProductsList({ products }: { products: PanelProduct[] }) {
         </div>
 
         {products.length === 0 ? (
-          <div className="rounded-xl border border-dashed px-5 py-10 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-foreground/10 px-5 py-10 text-center">
             <p className="text-sm font-medium">Todavía no tienes productos</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Crea el primero arriba: una guía, plantilla, preset o curso en video.
@@ -39,7 +39,7 @@ export function ProductsList({ products }: { products: PanelProduct[] }) {
         ) : (
           <ul className={cn("flex flex-col gap-2", busy && "opacity-70")} aria-busy={busy}>
             {products.map((product, index) => (
-              <li key={product.id} className="flex items-center gap-3 rounded-xl border bg-card p-2 pr-2">
+              <li key={product.id} className="flex items-center gap-3 rounded-2xl bg-card p-2 pr-2">
                 {product.cover_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={product.cover_url} alt="" className="h-12 w-20 shrink-0 rounded-md object-cover" />
@@ -55,9 +55,9 @@ export function ProductsList({ products }: { products: PanelProduct[] }) {
                     <span className="font-mono">{formatPrice(product.price_cents, product.currency)}</span>
                     <span aria-hidden>·</span>
                     {product.file_path ? (
-                      <span className="inline-flex items-center gap-1"><FileCheck2 className="size-3" /> archivo listo</span>
+                      <span className="inline-flex items-center gap-1"><FileCheckIcon className="size-3" /> archivo listo</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-warning"><FileX2 className="size-3" /> sin archivo</span>
+                      <span className="inline-flex items-center gap-1 text-warning"><FileMissingIcon className="size-3" /> sin archivo</span>
                     )}
                   </p>
                 </Link>
@@ -76,7 +76,7 @@ export function ProductsList({ products }: { products: PanelProduct[] }) {
                     disabled={index === 0 || busy}
                     onClick={() => startTransition(async () => setRowState(await moveProduct(product.id, "up")))}
                   >
-                    <ArrowUp />
+                    <ArrowUpIcon />
                   </Button>
                   <Button
                     variant="ghost"
@@ -85,7 +85,7 @@ export function ProductsList({ products }: { products: PanelProduct[] }) {
                     disabled={index === products.length - 1 || busy}
                     onClick={() => startTransition(async () => setRowState(await moveProduct(product.id, "down")))}
                   >
-                    <ArrowDown />
+                    <ArrowDownIcon />
                   </Button>
                   <Button variant="outline" size="sm" asChild className="ml-1">
                     <Link href={`/panel/productos/${product.id}`}>Editar</Link>
@@ -104,7 +104,7 @@ function NewProductForm() {
   const [state, action, pending] = useActionState(createProduct, idle);
 
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+    <form action={action} className="flex flex-col gap-3 rounded-2xl bg-card p-5">
       <div>
         <p className="text-sm font-medium">Nuevo producto</p>
         <p className="text-[13px] text-muted-foreground">
@@ -118,7 +118,7 @@ function NewProductForm() {
           name="currency"
           aria-label="Moneda"
           defaultValue="mxn"
-          className="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="h-10 rounded-lg bg-secondary px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <option value="mxn">MXN</option>
           <option value="usd">USD</option>

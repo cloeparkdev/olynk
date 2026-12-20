@@ -1,4 +1,5 @@
-import { ArrowUpRight } from "lucide-react";
+import { ExternalIcon } from "@/components/icons";
+import { PlatformIcon } from "@/components/platform-icon";
 import type { PublicLink } from "@/lib/types";
 
 export function LinkList({ links }: { links: PublicLink[] }) {
@@ -12,11 +13,15 @@ export function LinkList({ links }: { links: PublicLink[] }) {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex h-14 items-center justify-between rounded-xl border bg-card px-5 text-[15px] font-medium transition-colors hover:border-foreground/25 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex h-16 items-center gap-3.5 rounded-2xl bg-card pl-3 pr-5 text-[15px] font-semibold transition-[background-color,transform] duration-150 hover:bg-secondary active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="truncate">{link.title}</span>
-            <ArrowUpRight
-              className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground transition-colors group-hover:bg-accent">
+              <PlatformIcon url={link.url} size={18} />
+            </span>
+            <span className="min-w-0 flex-1 truncate">{link.title}</span>
+            <ExternalIcon
+              size={18}
+              className="shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
               aria-hidden
             />
           </a>

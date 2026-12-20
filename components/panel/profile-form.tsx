@@ -1,14 +1,16 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import { Plus, X } from "lucide-react";
+import { AddIcon, CloseIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   removeAvatar,
+  removeProfileCover,
   updateProfile,
   uploadAvatar,
+  uploadProfileCover,
   type ActionState,
 } from "@/app/panel/actions";
 import type { Profile, Social } from "@/lib/types";
@@ -42,9 +44,12 @@ export function ProfileForm({ profile }: { profile: Profile }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <AvatarField profile={profile} />
+      <div className="overflow-hidden rounded-2xl bg-card">
+        <CoverField profile={profile} />
+        <AvatarField profile={profile} />
+      </div>
 
-      <form action={action} className="rounded-xl border bg-card">
+      <form action={action} className="rounded-2xl bg-card">
         <Field label="Nombre" help="Así te verán en tu página." htmlFor="display_name">
           <Input
             id="display_name"
@@ -76,7 +81,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                   name="social_network"
                   aria-label={`Red ${index + 1}`}
                   defaultValue={row.network}
-                  className="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="h-10 rounded-lg bg-secondary px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {networkOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -97,19 +102,19 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                   aria-label="Quitar red"
                   onClick={() => removeRow(row.key)}
                 >
-                  <X />
+                  <CloseIcon />
                 </Button>
               </div>
             ))}
             {rows.length < 8 && (
               <Button type="button" variant="outline" size="sm" className="self-start" onClick={addRow}>
-                <Plus /> Agregar red
+                <AddIcon /> Agregar red
               </Button>
             )}
           </div>
         </Field>
 
-        <div className="flex items-center justify-end gap-4 border-t bg-muted/40 px-5 py-3">
+        <div className="flex items-center justify-end gap-4 border-t px-5 py-3">
           <StatusText key={state.at} status={state.status} message={state.message} />
           <Button type="submit" disabled={pending}>
             {pending ? "Guardando…" : "Guardar cambios"}
@@ -128,12 +133,12 @@ function AvatarField({ profile }: { profile: Profile }) {
   const shown = removeState.at > state.at ? removeState : state;
 
   return (
-    <form ref={formRef} action={action} className="rounded-xl border bg-card">
+    <form ref={formRef} action={action}>
       <Field label="Foto de perfil" help="JPG, PNG o WebP. Máximo 2 MB." htmlFor="avatar">
         <div className="flex flex-wrap items-center gap-4">
           {profile.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={profile.avatar_url} alt="" className="size-16 rounded-full object-cover ring-1 ring-border" />
+            <img src={profile.avatar_url} alt="" className="size-16 rounded-full object-cover" />
           ) : (
             <div className="flex size-16 items-center justify-center rounded-full bg-foreground text-lg font-semibold text-background">
               {initials(profile.display_name)}
@@ -141,7 +146,7 @@ function AvatarField({ profile }: { profile: Profile }) {
           )}
           <label
             htmlFor="avatar"
-            className="inline-flex h-9 cursor-pointer items-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-accent focus-within:ring-1 focus-within:ring-ring"
+            className="inline-flex h-10 cursor-pointer items-center rounded-full bg-secondary px-5 text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring"
           >
             {pending ? "Subiendo…" : "Cambiar foto"}
             <input
@@ -165,6 +170,59 @@ function AvatarField({ profile }: { profile: Profile }) {
             </Button>
           )}
           <StatusText key={shown.at} status={shown.status} message={shown.message} />
+        </div>
+      </Field>
+    </form>
+  );
+}
+
+function CoverField({ profile }: { profile: Profile }) {
+  const [state, action, pending] = useActionState(uploadProfileCover, idle);
+  const [removeState, setRemoveState] = useState<ActionState>(idle);
+  const [removing, startRemove] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
+  const shown = removeState.at > state.at ? removeState : state;
+
+  return (
+    <form ref={formRef} action={action}>
+      <Field label="Portada" help="Imagen ancha arriba de tu página. Ideal 1500 × 500. Máximo 4 MB." htmlFor="cover">
+        <div className="flex flex-col gap-3">
+          <div className="relative aspect-[3/1] w-full max-w-md overflow-hidden rounded-xl bg-secondary">
+            {profile.cover_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.cover_url} alt="" className="size-full object-cover" />
+            ) : (
+              <div className="size-full bg-[radial-gradient(120%_120%_at_20%_0%,hsl(var(--brand)/0.45),transparent_60%)]" />
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label
+              htmlFor="cover"
+              className="inline-flex h-10 cursor-pointer items-center rounded-full bg-secondary px-5 text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring"
+            >
+              {pending ? "Subiendo…" : profile.cover_url ? "Cambiar portada" : "Subir portada"}
+              <input
+                id="cover"
+                name="cover"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                disabled={pending}
+                onChange={() => formRef.current?.requestSubmit()}
+              />
+            </label>
+            {profile.cover_url && (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={removing}
+                onClick={() => startRemove(async () => setRemoveState(await removeProfileCover()))}
+              >
+                Quitar
+              </Button>
+            )}
+            <StatusText key={shown.at} status={shown.status} message={shown.message} />
+          </div>
         </div>
       </Field>
     </form>

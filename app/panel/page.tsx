@@ -21,13 +21,13 @@ export default function PanelPage() {
             {section.href ? (
               <Link
                 href={section.href}
-                className="block h-full rounded-xl border bg-card p-5 transition-colors hover:border-foreground/25 hover:bg-accent"
+                className="block h-full rounded-2xl bg-card p-5 transition-colors hover:bg-secondary"
               >
                 <p className="text-sm font-medium">{section.title} →</p>
                 <p className="mt-1 text-sm text-muted-foreground">{section.text}</p>
               </Link>
             ) : (
-              <div className="h-full rounded-xl border border-dashed p-5">
+              <div className="h-full rounded-2xl border-2 border-dashed border-foreground/10 p-5">
                 <p className="text-sm font-medium text-muted-foreground">{section.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{section.text}</p>
                 <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">

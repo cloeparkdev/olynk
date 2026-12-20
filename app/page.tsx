@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LinkList } from "@/components/public/link-list";
 import { ProductCard } from "@/components/public/product-card";
+import { ProductRow } from "@/components/public/product-row";
 import { ProfileHeader } from "@/components/public/profile-header";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { getPublicPage } from "@/lib/data";
@@ -24,24 +25,32 @@ export default async function Home() {
         </div>
       )}
 
-      <main className="mx-auto flex w-full max-w-[560px] flex-col gap-10 px-5 pb-16 pt-14">
-        <ProfileHeader profile={profile} />
+      <main className="mx-auto flex w-full max-w-[760px] flex-col gap-10 px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
+        <ProfileHeader profile={profile} showOwnerEdit={!demo} />
 
-        <LinkList links={links} />
+        {links.length > 0 && (
+          <div className="mx-auto w-full max-w-[560px]">
+            <LinkList links={links} />
+          </div>
+        )}
 
         {products.length > 0 && (
-          <section aria-labelledby="productos" className="flex flex-col gap-4">
+          <section aria-labelledby="tienda" className="flex flex-col gap-4">
             <h2
-              id="productos"
-              className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+              id="tienda"
+              className="flex items-center gap-4 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
             >
-              Productos
+              Tienda
             </h2>
-            <div className="flex flex-col gap-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} demo={demo} />
-              ))}
-            </div>
+            {/* El primero se destaca grande; el resto en tarjetas horizontales. */}
+            <ProductCard product={products[0]} demo={demo} featured={products.length > 1} />
+            {products.length > 1 && (
+              <div className="grid gap-3 md:grid-cols-2">
+                {products.slice(1).map((product) => (
+                  <ProductRow key={product.id} product={product} demo={demo} />
+                ))}
+              </div>
+            )}
           </section>
         )}
       </main>
@@ -58,6 +67,7 @@ export default async function Home() {
         <span aria-hidden>·</span>
         <ThemeSwitcher />
       </footer>
+
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, useTransition } from "react";
-import { MoreHorizontal, RotateCcw, Send } from "lucide-react";
+import { MoreIcon, RefundIcon, SendIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -75,12 +75,12 @@ export function OrdersList({ orders }: { orders: PanelOrder[] }) {
         </div>
 
         {orders.length === 0 ? (
-          <div className="rounded-xl border border-dashed px-5 py-10 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-foreground/10 px-5 py-10 text-center">
             <p className="text-sm font-medium">Todavía no hay ventas</p>
             <p className="mt-1 text-sm text-muted-foreground">Cuando alguien compre, aparece aquí al instante.</p>
           </div>
         ) : (
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="divide-y divide-border rounded-2xl bg-card">
             {orders.map((order) => {
               const chip = statusChip[order.status];
               return (
@@ -114,12 +114,12 @@ export function OrdersList({ orders }: { orders: PanelOrder[] }) {
                         aria-label={`Opciones del pedido de ${order.email}`}
                         disabled={order.status !== "paid" || busyId === order.id}
                       >
-                        <MoreHorizontal />
+                        <MoreIcon />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onSelect={() => run(order.id, () => resendDownload(order.id))}>
-                        <Send /> Reenviar link de descarga
+                        <SendIcon /> Reenviar link de descarga
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -131,7 +131,7 @@ export function OrdersList({ orders }: { orders: PanelOrder[] }) {
                           }
                         }}
                       >
-                        <RotateCcw /> Reembolsar
+                        <RefundIcon /> Reembolsar
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -147,7 +147,7 @@ export function OrdersList({ orders }: { orders: PanelOrder[] }) {
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-2xl bg-card p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 font-mono text-xl font-semibold">{children}</p>
     </div>

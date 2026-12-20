@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CircleAlert, CircleCheck, CircleDashed } from "lucide-react";
+import { AlertIcon, DoneIcon, PendingIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { ActionState } from "@/app/panel/actions";
 import { connectWebhook } from "@/app/panel/stripe-actions";
@@ -34,7 +34,7 @@ export function StripeSetup({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-2xl bg-card">
         <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
           <h2 className="text-sm font-semibold">Estado</h2>
           {mode && (
@@ -45,7 +45,7 @@ export function StripeSetup({
         </div>
         <ul className="divide-y">
           {checks.map((check) => {
-            const Icon = check.state === "ok" ? CircleCheck : check.state === "warning" ? CircleAlert : CircleDashed;
+            const Icon = check.state === "ok" ? DoneIcon : check.state === "warning" ? AlertIcon : PendingIcon;
             return (
               <li key={check.title} className="flex items-start gap-3 px-5 py-4">
                 <Icon
@@ -67,7 +67,7 @@ export function StripeSetup({
         </ul>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+      <div className="flex flex-col gap-4 rounded-2xl bg-card p-5">
         <div className="flex flex-col gap-1">
           <p className="text-sm font-semibold">{webhookConnected ? "Webhook conectado" : "Conectar webhook en un clic"}</p>
           <p className="text-[13px] leading-relaxed text-muted-foreground">

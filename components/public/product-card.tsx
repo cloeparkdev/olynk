@@ -1,39 +1,53 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { DownloadIcon } from "@/components/icons";
 import { hasStripe } from "@/lib/env";
 import type { PublicProduct } from "@/lib/types";
-import { formatPrice } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { BuyArea } from "./buy-area";
 
-export function ProductCard({ product, demo = false }: { product: PublicProduct; demo?: boolean }) {
+export function ProductCard({
+  product,
+  demo = false,
+  featured = false,
+}: {
+  product: PublicProduct;
+  demo?: boolean;
+  /** Destacado: en escritorio la portada va a la izquierda y los datos a la derecha. */
+  featured?: boolean;
+}) {
   const href = `/p/${product.slug}`;
   return (
-    <article className="group overflow-hidden rounded-xl border bg-card transition-colors hover:border-foreground/20">
-      <Link href={href} className="block" tabIndex={-1} aria-hidden>
+    <article className={cn("group overflow-hidden rounded-2xl bg-card", featured && "md:grid md:grid-cols-[1.35fr_1fr]")}>
+      <Link href={href} className="block overflow-hidden" tabIndex={-1} aria-hidden>
         {product.cover_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.cover_url} alt="" className="aspect-[16/9] w-full object-cover" />
+          <img src={product.cover_url} alt="" className={cn("aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]", featured && "md:h-full")} />
         ) : (
           <div className="flex aspect-[16/9] w-full items-center justify-center bg-muted bg-[radial-gradient(circle_at_30%_20%,hsl(var(--brand)/0.22),transparent_60%)]">
-            <Download className="size-6 text-muted-foreground" />
+            <DownloadIcon size={26} className="text-muted-foreground" />
           </div>
         )}
       </Link>
 
-      <div className="flex flex-col gap-4 p-5">
+      <div className={cn("flex flex-col gap-4 p-5", featured && "md:justify-between md:p-6")}>
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-[15px] font-semibold leading-snug">
+          {featured && (
+            <span className="w-fit rounded-full bg-brand/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-brand">
+              Destacado
+            </span>
+          )}
+          <h3 className="text-base font-bold leading-snug">
             <Link href={href} className="hover:underline">
               {product.title}
             </Link>
           </h3>
           {product.description && (
-            <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+            <p className={cn("text-sm leading-relaxed text-muted-foreground", featured ? "line-clamp-4" : "line-clamp-2")}>{product.description}</p>
           )}
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-sm font-semibold">{formatPrice(product.price_cents, product.currency)}</span>
+          <span className="text-base font-bold tabular-nums">{formatPrice(product.price_cents, product.currency)}</span>
           <BuyArea slug={product.slug} enabled={hasStripe && !demo} className="w-32" compact />
         </div>
       </div>

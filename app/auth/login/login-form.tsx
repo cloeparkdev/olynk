@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { DoneIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,8 +14,8 @@ export function LoginForm() {
 
   if (state.status === "sent") {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center">
-        <CheckCircle2 className="size-6 text-success" aria-hidden />
+      <div className="flex flex-col items-center gap-3 rounded-2xl bg-card p-6 text-center">
+        <DoneIcon className="size-6 text-success" aria-hidden />
         <p className="text-sm font-medium">Revisa tu correo</p>
         <p className="text-sm text-muted-foreground">{state.message}</p>
       </div>

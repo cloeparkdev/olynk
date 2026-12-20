@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ArrowUpRight, FileCheck2, ImageIcon, MoreHorizontal, Trash2, Upload } from "lucide-react";
+import { ExternalIcon, FileCheckIcon, ImageIcon, MoreIcon, TrashIcon, UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -52,7 +52,7 @@ export function ProductEditor({ product, fileName }: { product: PanelProduct; fi
         id={FORM_ID}
         action={action}
         onInput={() => setDirty(true)}
-        className="rounded-xl border bg-card"
+        className="rounded-2xl bg-card"
       >
         <input type="hidden" name="id" value={product.id} />
         <SectionTitle title="Detalles" />
@@ -96,14 +96,14 @@ function Header({ product }: { product: PanelProduct }) {
           {product.active && (
             <Button variant="ghost" size="sm" asChild>
               <Link href="/" target="_blank">
-                Ver en mi página <ArrowUpRight />
+                Ver en mi página <ExternalIcon />
               </Link>
             </Button>
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Más opciones" disabled={deleting}>
-                <MoreHorizontal />
+                <MoreIcon />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -115,7 +115,7 @@ function Header({ product }: { product: PanelProduct }) {
                   }
                 }}
               >
-                <Trash2 /> Eliminar producto
+                <TrashIcon /> Eliminar producto
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -136,8 +136,8 @@ function DetailsFields({ product }: { product: PanelProduct }) {
       </Field>
 
       <Field label="Dirección" help="Parte final del link del producto. Solo minúsculas, números y guiones." htmlFor="slug">
-        <div className="flex items-center rounded-md border border-input focus-within:ring-1 focus-within:ring-ring">
-          <span className="select-none border-r px-3 font-mono text-xs text-muted-foreground">/p/</span>
+        <div className="flex items-center rounded-lg bg-secondary focus-within:ring-2 focus-within:ring-ring/40">
+          <span className="select-none pl-3.5 pr-1 font-mono text-xs text-muted-foreground">/p/</span>
           <input
             id="slug"
             name="slug"
@@ -164,7 +164,7 @@ function DetailsFields({ product }: { product: PanelProduct }) {
             name="currency"
             aria-label="Moneda"
             defaultValue={product.currency}
-            className="h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-10 rounded-lg bg-secondary px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="mxn">MXN</option>
             <option value="usd">USD</option>
@@ -262,16 +262,16 @@ function CoverField({ product }: { product: PanelProduct }) {
   const shown = removeState.at > state.at ? removeState : state;
 
   return (
-    <form ref={formRef} action={action} className="rounded-xl border bg-card">
+    <form ref={formRef} action={action} className="rounded-2xl bg-card">
       <input type="hidden" name="id" value={product.id} />
       <SectionTitle title="Portada" text="Se guarda al subirla" />
       <Field label="Imagen" help="Horizontal 16:9. JPG, PNG o WebP, máximo 2 MB." htmlFor="cover">
         <div className="flex flex-col gap-3">
           {product.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.cover_url} alt="" className="aspect-[16/9] w-full max-w-sm rounded-lg object-cover ring-1 ring-border" />
+            <img src={product.cover_url} alt="" className="aspect-[16/9] w-full max-w-sm rounded-lg object-cover" />
           ) : (
-            <div className="flex aspect-[16/9] w-full max-w-sm items-center justify-center rounded-lg border border-dashed">
+            <div className="flex aspect-[16/9] w-full max-w-sm items-center justify-center rounded-xl border-2 border-dashed border-foreground/10">
               <ImageIcon className="size-5 text-muted-foreground" />
             </div>
           )}
@@ -279,7 +279,7 @@ function CoverField({ product }: { product: PanelProduct }) {
             <label
               htmlFor="cover"
               className={cn(
-                "inline-flex h-9 cursor-pointer items-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-accent focus-within:ring-1 focus-within:ring-ring",
+                "inline-flex h-10 cursor-pointer items-center rounded-full bg-secondary px-5 text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring",
                 pending && "pointer-events-none opacity-60",
               )}
             >
@@ -356,7 +356,7 @@ function FileField({ product, fileName }: { product: PanelProduct; fileName: str
   }
 
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-2xl bg-card">
       <SectionTitle title="Archivo" text="Se guarda al subirlo" />
       <Field
         label="Lo que recibe quien compra"
@@ -365,8 +365,8 @@ function FileField({ product, fileName }: { product: PanelProduct; fileName: str
       >
         <div className="flex flex-col gap-3">
           {fileName ? (
-            <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
-              <FileCheck2 className="size-4 shrink-0 text-success" />
+            <div className="flex items-center gap-2 rounded-xl bg-secondary px-3.5 py-2.5">
+              <FileCheckIcon className="size-4 shrink-0 text-success" />
               <span className="truncate font-mono text-xs">{fileName}</span>
             </div>
           ) : (
@@ -380,7 +380,7 @@ function FileField({ product, fileName }: { product: PanelProduct; fileName: str
                 uploading && "pointer-events-none opacity-60",
               )}
             >
-              <Upload className="size-4" />
+              <UploadIcon className="size-4" />
               {fileName ? "Reemplazar archivo" : "Subir archivo"}
               <input
                 ref={inputRef}

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
+import { AlertIcon } from "@/components/icons";
 import { useSearchParams } from "next/navigation";
 
 const messages: Record<string, string> = {
@@ -16,7 +16,7 @@ export function CheckoutError() {
   if (!code) return null;
   return (
     <p role="alert" className="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-      <CircleAlert className="size-4 shrink-0" aria-hidden />
+      <AlertIcon className="size-4 shrink-0" aria-hidden />
       {messages[code] ?? "No se pudo abrir el pago."}
     </p>
   );
