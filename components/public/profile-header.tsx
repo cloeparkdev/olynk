@@ -69,6 +69,7 @@ export function ProfileHeader({ profile, showOwnerEdit = false }: { profile: Pro
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-ripple
                   aria-label={labels[social.network] ?? "Enlace"}
                   className="flex size-10 items-center justify-center rounded-full bg-card text-foreground/80 transition-[background-color,color,transform] duration-150 hover:bg-secondary hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >

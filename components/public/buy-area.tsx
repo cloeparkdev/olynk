@@ -45,6 +45,7 @@ export function BuyArea({
       <div className={cn("flex flex-col gap-2", className)}>
         <a
           href={`/descargar/compra/${session}`}
+          data-ripple="light"
           className={cn(size === "sm" ? "h-9 text-[13px]" : "h-11 text-sm", "inline-flex w-full items-center justify-center gap-2 rounded-full bg-success px-4 font-bold text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
         >
           <DownloadIcon size={18} aria-hidden /> Descargar

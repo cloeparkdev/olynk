@@ -84,3 +84,31 @@
 .solar {
   stroke-width: 1.6;
 }
+
+/* Ripple: ver components/ripple.tsx. */
+[data-ripple] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ripple-wave {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: hsl(var(--foreground) / 0.12);
+  transform: scale(0);
+  animation: ripple 550ms cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+[data-ripple="light"] > .ripple-wave {
+  background: rgb(255 255 255 / 0.28);
+}
+@keyframes ripple {
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}

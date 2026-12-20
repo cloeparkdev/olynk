@@ -21,6 +21,7 @@ export function BuyButton({
     <form action={`/comprar/${slug}`} method="post" className={className}>
       <button
         type="submit"
+        data-ripple="light"
         disabled={!enabled}
         title={enabled ? undefined : "Los pagos aún no están activos"}
         className={cn(

@@ -17,7 +17,7 @@ export function ProductCard({
 }) {
   const href = `/p/${product.slug}`;
   return (
-    <article className={cn("group overflow-hidden rounded-2xl bg-card", featured && "md:grid md:grid-cols-[1.35fr_1fr]")}>
+    <article data-ripple className={cn("group overflow-hidden rounded-2xl bg-card", featured && "md:grid md:grid-cols-[1.35fr_1fr]")}>
       <Link href={href} className="block overflow-hidden" tabIndex={-1} aria-hidden>
         {product.cover_url ? (
           // eslint-disable-next-line @next/next/no-img-element

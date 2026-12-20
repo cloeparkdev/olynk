@@ -13,6 +13,7 @@ export function LinkList({ links }: { links: PublicLink[] }) {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
+            data-ripple
             className="group flex h-16 items-center gap-3.5 rounded-2xl bg-card pl-3 pr-5 text-[15px] font-semibold transition-[background-color,transform] duration-150 hover:bg-secondary active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground transition-colors group-hover:bg-accent">

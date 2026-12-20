@@ -9,7 +9,7 @@ import { BuyArea } from "./buy-area";
 export function ProductRow({ product, demo = false }: { product: PublicProduct; demo?: boolean }) {
   const href = `/p/${product.slug}`;
   return (
-    <article className="group flex gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-card/80">
+    <article data-ripple className="group flex gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-card/80">
       <Link
         href={href}
         tabIndex={-1}

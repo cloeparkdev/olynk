@@ -47,6 +47,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
+        data-ripple={variant === "brand" || variant === "destructive" ? "light" : ""}
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         {...props}

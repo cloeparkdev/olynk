@@ -10,6 +10,9 @@ export { AltArrowDownIcon as ArrowDownIcon } from "@solar-icons/react/linear/alt
 export { AltArrowRightIcon as ChevronRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 export { AltArrowUpIcon as ArrowUpIcon } from "@solar-icons/react/linear/alt-arrow-up";
 export { ArrowRightUpIcon as ExternalIcon } from "@solar-icons/react/linear/arrow-right-up";
+export { Bag4Icon as ProductsIcon } from "@solar-icons/react/linear/bag-4";
+export { BillListIcon as OrdersIcon } from "@solar-icons/react/linear/bill-list";
+export { CardIcon as PaymentsIcon } from "@solar-icons/react/linear/card";
 export { CheckIcon } from "@solar-icons/react/linear/check";
 export { CloseCircleIcon as CloseIcon } from "@solar-icons/react/linear/close-circle";
 export { DownloadMinimalisticIcon as DownloadIcon } from "@solar-icons/react/linear/download-minimalistic";
@@ -34,6 +37,7 @@ export { Sun2Icon as SunIcon } from "@solar-icons/react/linear/sun-2";
 export { TrashBinMinimalisticIcon as TrashIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 export { UndoLeftIcon as RefundIcon } from "@solar-icons/react/linear/undo-left";
 export { UploadMinimalisticIcon as UploadIcon } from "@solar-icons/react/linear/upload-minimalistic";
+export { UserCircleIcon as ProfileIcon } from "@solar-icons/react/linear/user-circle";
 
 export { CheckCircleIcon as DoneIcon } from "@solar-icons/react/bold/check-circle";
 export { DangerCircleIcon as AlertIcon } from "@solar-icons/react/bold/danger-circle";

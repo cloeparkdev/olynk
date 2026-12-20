@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { Ripple } from "@/components/ripple";
 import { getPublicPage } from "@/lib/data";
 import { siteUrl } from "@/lib/env";
 import "./globals.css";
@@ -50,6 +51,7 @@ export default async function RootLayout({
         >
           {children}
         </ThemeProvider>
+        <Ripple />
       </body>
     </html>
   );

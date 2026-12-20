@@ -28,6 +28,7 @@ export function ThemeSwitcher({ withLabels = false }: { withLabels?: boolean }) 
             key={value}
             type="button"
             role="radio"
+            data-ripple
             aria-checked={active}
             aria-label={label}
             title={label}

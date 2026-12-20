@@ -36,6 +36,7 @@ export function OwnerShortcut({
     return (
       <Link
         href={href}
+        data-ripple="light"
         className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-4 text-[13px] font-bold text-white backdrop-blur-md transition-[background-color,transform] duration-150 animate-in fade-in hover:bg-black/70 active:scale-95"
       >
         <EditPageIcon size={16} aria-hidden />
