@@ -88,6 +88,7 @@ export async function sendNewDownloadLink(input: {
 
   try {
     await sendDownloadEmail({
+      orderId: input.orderId,
       to: input.email,
       title: input.title,
       coverUrl: input.coverUrl ?? null,
@@ -155,7 +156,19 @@ export async function markRefunded(paymentIntentId: string) {
   if (ids.length) await db.from("downloads").update({ revoked: true }).in("order_id", ids);
 }
 
-async function sendDownloadEmail(input: { to: string; title: string; amount: string; url: string; coverUrl: string | null }) {
+async function sendDownloadEmail(input: {
+  orderId: string;
+  to: string;
+  title: string;
+  amount: string;
+  url: string;
+  coverUrl: string | null;
+}) {
+  // Referencia visible del pedido. También evita que Gmail oculte el correo
+  // tras "•••" cuando el comprador recibe varios con el mismo asunto.
+  const ref = input.orderId.replace(/-/g, "").slice(0, 8).toUpperCase();
+  const sentAt = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date());
+
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("Falta RESEND_API_KEY.");
   const from = process.env.EMAIL_FROM || "Olynk <onboarding@resend.dev>";
@@ -177,12 +190,14 @@ async function sendDownloadEmail(input: { to: string; title: string; amount: str
         <p style="margin:0 0 24px;font-size:14px;color:#666">Pagaste ${escapeHtml(input.amount)}</p>
         <a href="${input.url}" style="display:inline-block;background:#6b63ff;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px">Descargar</a>
         <p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#888">El link es personal, vence en ${DOWNLOAD_DAYS} días y sirve para ${DOWNLOAD_MAX_USES} descargas. Si tienes algún problema, responde a este correo.</p>
+        <p style="margin:12px 0 0;font-size:11px;color:#aaa">Pedido ${ref} · ${sentAt} UTC</p>
+        <span style="display:none;font-size:0;line-height:0;max-height:0;overflow:hidden">${randomBytes(6).toString("hex")}</span>
       </td></tr>
     </table>
   </td></tr></table>
 </body></html>`;
 
-  const text = `Gracias por tu compra: ${input.title} (${input.amount}).\n\nDescarga: ${input.url}\n\nEl link vence en ${DOWNLOAD_DAYS} días y sirve para ${DOWNLOAD_MAX_USES} descargas.`;
+  const text = `Gracias por tu compra: ${input.title} (${input.amount}).\n\nDescarga: ${input.url}\n\nEl link vence en ${DOWNLOAD_DAYS} días y sirve para ${DOWNLOAD_MAX_USES} descargas.\n\nPedido ${ref}`;
 
   const owner = ownerEmail();
   const response = await fetch("https://api.resend.com/emails", {
