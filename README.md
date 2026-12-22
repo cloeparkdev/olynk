@@ -1,6 +1,6 @@
 # Olynk
 
-Link in bio open source que cobra. Tu página con tus links y tus productos digitales (guías, plantillas, presets, cursos), con pagos de Stripe hechos bien y el dinero directo a tu cuenta. Sin comisión extra: solo la comisión normal de Stripe.
+Link in bio open source. Tu página con tus links y tus productos digitales (guías, plantillas, presets, cursos), con pagos de Stripe y el dinero directo a tu cuenta. Sin comisión extra: solo la comisión normal de Stripe.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcloeparkdev%2Folynk&project-name=olynk&repository-name=olynk&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,SUPABASE_SECRET_KEY,OWNER_EMAIL,STRIPE_SECRET_KEY,RESEND_API_KEY&envDescription=Llaves%20de%20Supabase%2C%20Stripe%20y%20Resend%2C%20y%20el%20correo%20del%20due%C3%B1o&envLink=https%3A%2F%2Fgithub.com%2Fcloeparkdev%2Folynk%23instalaci%C3%B3n)
 
@@ -8,7 +8,7 @@ Demo: [olynk-demo.vercel.app](https://olynk-demo.vercel.app)
 
 ## Por qué existe
 
-Muchas apps hechas con IA cobran, pero cobran mal: el precio lo manda el navegador, el acceso se da en la página de "gracias", el webhook no verifica la firma y los archivos privados quedan con un link público. Olynk es una base pequeña que lo hace bien desde el inicio y sirve como punto de partida para proyectos más grandes.
+Olynk es una base pequeña que sirve como punto de partida para proyectos más grandes.
 
 ## Qué incluye
 
