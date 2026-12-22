@@ -97,7 +97,7 @@ export function OrdersList({ orders }: { orders: PanelOrder[] }) {
                   </div>
                   <span
                     className={cn(
-                      "shrink-0 font-mono text-sm font-semibold",
+                      "shrink-0 tabular-nums text-sm font-semibold",
                       order.status === "refunded" && "text-muted-foreground line-through",
                     )}
                   >
@@ -149,7 +149,7 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="rounded-2xl bg-card p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 font-mono text-xl font-semibold">{children}</p>
+      <p className="mt-1 tabular-nums text-xl font-semibold">{children}</p>
     </div>
   );
 }

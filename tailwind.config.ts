@@ -54,13 +54,13 @@ export default {
       },
       borderRadius: {
         "2xl": "var(--radius)",
-        xl: "16px",
-        lg: "12px",
-        md: "10px",
-        sm: "6px",
+        xl: "8px",
+        lg: "6px",
+        md: "6px",
+        sm: "4px",
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-poppins)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
     },

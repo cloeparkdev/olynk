@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 export function PageHeader({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-8 flex flex-col gap-1">
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-sm text-muted-foreground">{text}</p>
+      <h1 className="text-[26px] leading-tight font-semibold tracking-tight">{title}</h1>
+      <p className="text-[15px] text-muted-foreground">{text}</p>
     </div>
   );
 }

@@ -86,12 +86,12 @@ export function StyleForm({ profile }: { profile: Profile }) {
           <div style={accentStyle(accent)} className="flex max-w-md items-center gap-3 rounded-xl bg-secondary p-3">
             <div className="size-14 shrink-0 rounded-lg bg-[radial-gradient(circle_at_30%_20%,hsl(var(--brand)/0.55),transparent_70%)] bg-background" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="w-fit rounded-full bg-brand/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand">
+              <span className="w-fit rounded-sm bg-brand/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
                 Destacado
               </span>
-              <span className="truncate text-sm font-bold">Tu producto</span>
+              <span className="truncate text-sm font-semibold">Tu producto</span>
             </div>
-            <span className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-[13px] font-bold text-brand-foreground">
+            <span className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-semibold text-brand-foreground">
               Comprar
             </span>
           </div>
@@ -99,7 +99,7 @@ export function StyleForm({ profile }: { profile: Profile }) {
       </Field>
 
       <Field label="Tema de tu página" help="Con cuál abre si el visitante no eligió uno. Siempre puede cambiarlo.">
-        <div role="radiogroup" aria-label="Tema de tu página" className="inline-flex w-fit items-center gap-0.5 rounded-full bg-secondary p-1">
+        <div role="radiogroup" aria-label="Tema de tu página" className="inline-flex w-fit items-center gap-0.5 rounded-lg bg-secondary p-1">
           {THEMES.map(({ value, label, Icon }) => (
             <button
               key={value}
@@ -108,7 +108,7 @@ export function StyleForm({ profile }: { profile: Profile }) {
               aria-checked={theme === value}
               onClick={() => setTheme(value)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold text-muted-foreground transition-[background-color,color] duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-muted-foreground transition-[background-color,color] duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 theme === value && "bg-background text-foreground shadow-sm",
               )}
             >

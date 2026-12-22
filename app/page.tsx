@@ -12,6 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: profile.display_name,
     description: profile.bio || undefined,
+    // Lo que se ve al compartir el link en WhatsApp, Instagram, etc.
+    openGraph: {
+      title: profile.display_name,
+      description: profile.bio || undefined,
+      images: profile.cover_url ?? profile.avatar_url ?? undefined,
+    },
   };
 }
 
@@ -26,21 +32,14 @@ export default async function Home() {
         </div>
       )}
 
-      <main className="mx-auto flex w-full max-w-[760px] flex-col gap-10 px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
-        <ProfileHeader profile={profile} showOwnerEdit={!demo} />
+      <main className="mx-auto flex w-full max-w-[800px] flex-col gap-6 px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
+        <ProfileHeader profile={profile} productCount={products.length} showOwnerEdit={!demo} />
 
-        {links.length > 0 && (
-          <div className="mx-auto w-full max-w-[560px]">
-            <LinkList links={links} />
-          </div>
-        )}
+        <LinkList links={links} />
 
         {products.length > 0 && (
           <section aria-labelledby="tienda" className="flex flex-col gap-4">
-            <h2
-              id="tienda"
-              className="flex items-center gap-4 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
-            >
+            <h2 id="tienda" className="text-[22px] font-semibold tracking-tight">
               Tienda
             </h2>
             {/* El primero se destaca grande; el resto en tarjetas horizontales. */}

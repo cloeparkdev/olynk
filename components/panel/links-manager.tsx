@@ -152,7 +152,7 @@ function LinkRow({
             </span>
           )}
         </p>
-        <p className="truncate font-mono text-xs text-muted-foreground">{link.url}</p>
+        <p className="truncate text-[13px] text-muted-foreground">{link.url}</p>
       </div>
       <div className="flex shrink-0 items-center">
         <Button variant="ghost" size="icon" aria-label="Subir" disabled={first || busy} onClick={() => onMove("up")}>

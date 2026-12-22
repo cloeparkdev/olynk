@@ -37,7 +37,7 @@ export function OwnerShortcut({
       <Link
         href={href}
         data-ripple="light"
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-4 text-[13px] font-bold text-white backdrop-blur-md transition-[background-color,transform] duration-150 animate-in fade-in hover:bg-black/70 active:scale-95"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-black/55 px-4 text-[13px] font-semibold text-white backdrop-blur-md transition-[background-color,transform] duration-150 animate-in fade-in hover:bg-black/70 active:scale-95"
       >
         <EditPageIcon size={16} aria-hidden />
         {label}
@@ -48,7 +48,7 @@ export function OwnerShortcut({
   return (
     <Link
       href={href}
-      className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background shadow-xl shadow-black/30 transition-transform active:scale-95 animate-in fade-in slide-in-from-bottom-2 hover:scale-105"
+      className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-3 text-sm font-semibold text-background shadow-xl shadow-black/30 transition-transform active:scale-95 animate-in fade-in slide-in-from-bottom-2 hover:scale-105"
     >
       <EditPageIcon size={18} aria-hidden />
       {label}

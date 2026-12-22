@@ -20,9 +20,9 @@ function Card({ children }: { children: React.ReactNode }) {
 
 export function OwnerBarSkeleton() {
   return (
-    <div className="flex items-center gap-3">
-      <Skeleton className="hidden h-3 w-36 sm:block" />
-      <Skeleton className="h-8 w-28" />
+    <div className="flex flex-col gap-1">
+      <Skeleton className="mx-3 h-5 w-36" />
+      <Skeleton className="h-10 w-full" />
     </div>
   );
 }

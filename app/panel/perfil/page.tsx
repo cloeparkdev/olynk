@@ -13,7 +13,7 @@ async function Content() {
     <div className="flex flex-col gap-6">
       <ProfileForm profile={profile} />
       <div className="flex flex-col gap-3">
-        <h2 className="px-1 text-sm font-bold">Estilo</h2>
+        <h2 className="px-1 text-sm font-semibold">Estilo</h2>
         <StyleForm profile={profile} />
       </div>
     </div>

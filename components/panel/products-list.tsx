@@ -52,7 +52,7 @@ export function ProductsList({ products }: { products: PanelProduct[] }) {
                 <Link href={`/panel/productos/${product.id}`} className="min-w-0 flex-1 rounded-md py-1 hover:underline">
                   <p className="truncate text-sm font-medium">{product.title}</p>
                   <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span className="font-mono">{formatPrice(product.price_cents, product.currency)}</span>
+                    <span className="tabular-nums">{formatPrice(product.price_cents, product.currency)}</span>
                     <span aria-hidden>·</span>
                     {product.file_path ? (
                       <span className="inline-flex items-center gap-1"><FileCheckIcon className="size-3" /> archivo listo</span>

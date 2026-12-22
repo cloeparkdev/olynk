@@ -9,7 +9,12 @@
  * - Texto secundario con contraste mínimo de 4.5:1 sobre su fondo.
  * - Sin bordes sólidos: se separa con capas de fondo (background < card <
  *   secondary < accent). Si hace falta una línea, es casi invisible (--border).
- * - Botones en píldora; tarjetas con radio de 20 px; campos de 12 px.
+ * - Un solo botón de color por vista (la acción principal). El resto va en
+ *   gris (secondary).
+ * - Esquinas firmes: tarjeta 10 px, botón principal 8, botón e imagen 6,
+ *   etiqueta 4. Círculos solo para personas (avatar) y muestras de color.
+ * - Texto: 16-18 px para leer, nunca menos de 14 en la página pública.
+ *   Peso 600 en títulos y precios, 500 en botones y datos, 400 al leer.
  * - Iconos: Solar Linear en reposo, Solar Bold en lo activo. Logos de marca
  *   solo para plataformas (Simple Icons).
  */
@@ -38,7 +43,7 @@
     --border: 0 0% 91%;
     --input: 0 0% 93%;
     --ring: 243 100% 69%;
-    --radius: 1.25rem;
+    --radius: 0.625rem;
   }
   .dark {
     --background: 0 0% 4%;
@@ -73,7 +78,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
   }
   ::selection {
     background: hsl(var(--brand) / 0.25);
@@ -97,18 +101,9 @@
   border-radius: 9999px;
   pointer-events: none;
   background: hsl(var(--foreground) / 0.12);
-  transform: scale(0);
-  animation: ripple 550ms cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+  /* Invisible por defecto: solo se ve mientras corre su animación. */
+  opacity: 0;
 }
 [data-ripple="light"] > .ripple-wave {
   background: rgb(255 255 255 / 0.28);
-}
-@keyframes ripple {
-  60% {
-    opacity: 1;
-  }
-  to {
-    transform: scale(1);
-    opacity: 0;
-  }
 }

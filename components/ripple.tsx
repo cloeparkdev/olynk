@@ -5,6 +5,7 @@ import { useEffect } from "react";
 /** Con el dedo esperamos un instante: si se desliza, era scroll y no un toque. */
 const TOUCH_DELAY_MS = 90;
 const TOUCH_SLOP_PX = 10;
+const WAVE_MS = 550;
 
 /**
  * Efecto ripple (onda) para toda la app con un solo listener.
@@ -31,12 +32,32 @@ export function Ripple() {
       wave.style.top = `${y - radius}px`;
       wave.style.width = wave.style.height = `${radius * 2}px`;
       host.appendChild(wave);
-      wave.addEventListener("animationend", () => wave.remove(), { once: true });
+      // element.animate() y no @keyframes: una animación CSS vuelve a empezar
+      // cuando el elemento se muestra otra vez, y Next oculta y muestra las
+      // páginas al navegar. Esta corre una sola vez; al terminar queda invisible.
+      const animation = wave.animate(
+        [
+          { transform: "scale(0)", opacity: 1 },
+          { opacity: 1, offset: 0.6 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
+        { duration: WAVE_MS, easing: "cubic-bezier(0.2, 0.6, 0.3, 1)" },
+      );
+      animation.onfinish = animation.oncancel = () => wave.remove();
+      // Con la pestaña en pausa la animación no avanza; el reloj sí.
+      window.setTimeout(() => wave.remove(), WAVE_MS + 100);
     }
 
     function cancel() {
       if (pending) window.clearTimeout(pending.timer);
       pending = null;
+    }
+
+    // Al salir a otro sitio (Stripe) el navegador congela la página tal cual:
+    // se quitan las ondas para que no continúen al regresar.
+    function clear() {
+      cancel();
+      document.querySelectorAll(".ripple-wave").forEach((wave) => wave.remove());
     }
 
     function onPointerDown(event: PointerEvent) {
@@ -73,13 +94,15 @@ export function Ripple() {
     document.addEventListener("pointerup", onPointerUp, opts);
     document.addEventListener("pointercancel", cancel, opts);
     window.addEventListener("scroll", cancel, opts);
+    window.addEventListener("pagehide", clear);
     return () => {
-      cancel();
+      clear();
       document.removeEventListener("pointerdown", onPointerDown, opts);
       document.removeEventListener("pointermove", onPointerMove, opts);
       document.removeEventListener("pointerup", onPointerUp, opts);
       document.removeEventListener("pointercancel", cancel, opts);
       window.removeEventListener("scroll", cancel, opts);
+      window.removeEventListener("pagehide", clear);
     };
   }, []);
 

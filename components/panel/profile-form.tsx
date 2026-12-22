@@ -68,7 +68,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             onChange={(event) => setBio(event.target.value)}
             maxLength={280}
           />
-          <p className="mt-1.5 text-right font-mono text-[11px] text-muted-foreground">
+          <p className="mt-1.5 text-right text-xs tabular-nums text-muted-foreground">
             {bio.length}/280
           </p>
         </Field>
@@ -135,7 +135,7 @@ function AvatarField({ profile }: { profile: Profile }) {
   return (
     <form ref={formRef} action={action}>
       <Field label="Foto de perfil" help="JPG, PNG o WebP. Máximo 2 MB." htmlFor="avatar">
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {profile.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.avatar_url} alt="" className="size-16 rounded-full object-cover" />
@@ -146,7 +146,7 @@ function AvatarField({ profile }: { profile: Profile }) {
           )}
           <label
             htmlFor="avatar"
-            className="inline-flex h-10 cursor-pointer items-center rounded-full bg-secondary px-5 text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring"
+            className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-secondary px-4 sm:px-5 text-[15px] font-medium transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring"
           >
             {pending ? "Subiendo…" : "Cambiar foto"}
             <input
@@ -162,7 +162,7 @@ function AvatarField({ profile }: { profile: Profile }) {
           {profile.avatar_url && (
             <Button
               type="button"
-              variant="ghost"
+              variant="ghost" className="px-3 sm:px-5"
               disabled={removing}
               onClick={() => startRemove(async () => setRemoveState(await removeAvatar()))}
             >
@@ -198,7 +198,7 @@ function CoverField({ profile }: { profile: Profile }) {
           <div className="flex flex-wrap items-center gap-3">
             <label
               htmlFor="cover"
-              className="inline-flex h-10 cursor-pointer items-center rounded-full bg-secondary px-5 text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring"
+              className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-secondary px-5 text-[15px] font-medium transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring"
             >
               {pending ? "Subiendo…" : profile.cover_url ? "Cambiar portada" : "Subir portada"}
               <input

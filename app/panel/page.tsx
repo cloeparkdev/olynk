@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ChevronRightIcon,
-  ExternalIcon,
   LinkIcon,
   OrdersIcon,
   PaymentsIcon,
@@ -37,7 +36,7 @@ export default function PanelPage() {
       <div className="flex flex-col gap-7">
         {groups.map((group) => (
           <section key={group.title} className="flex flex-col gap-2.5">
-            <h2 className="px-1 text-sm font-bold">{group.title}</h2>
+            <h2 className="px-1 text-sm font-semibold">{group.title}</h2>
             <ul className="overflow-hidden rounded-2xl bg-card">
               {group.items.map(({ title, text, href, Icon }) => (
                 <li key={href} className="border-b border-border last:border-b-0">
@@ -50,7 +49,7 @@ export default function PanelPage() {
                       <Icon size={20} aria-hidden />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-[15px] font-bold">{title}</span>
+                      <span className="text-[15px] font-semibold">{title}</span>
                       <span className="truncate text-[13px] text-muted-foreground">{text}</span>
                     </span>
                     <ChevronRightIcon
@@ -64,16 +63,6 @@ export default function PanelPage() {
             </ul>
           </section>
         ))}
-
-        <a
-          href="/"
-          target="_blank"
-          data-ripple
-          className="group flex items-center justify-center gap-2 rounded-2xl bg-card px-5 py-3.5 text-sm font-bold transition-colors hover:bg-secondary"
-        >
-          Ver mi página
-          <ExternalIcon size={16} className="text-muted-foreground group-hover:text-foreground" aria-hidden />
-        </a>
       </div>
     </>
   );

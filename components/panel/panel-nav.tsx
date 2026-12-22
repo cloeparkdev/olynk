@@ -2,15 +2,39 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  HomeActiveIcon,
+  HomeIcon,
+  LinkActiveIcon,
+  LinkIcon,
+  OrdersActiveIcon,
+  OrdersIcon,
+  PaymentsActiveIcon,
+  PaymentsIcon,
+  ProductsActiveIcon,
+  ProductsIcon,
+  ProfileActiveIcon,
+  ProfileIcon,
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-const items = [
-  { href: "/panel", label: "Inicio" },
-  { href: "/panel/perfil", label: "Perfil" },
-  { href: "/panel/links", label: "Links" },
-  { href: "/panel/productos", label: "Productos" },
-  { href: "/panel/pedidos", label: "Pedidos" },
-  { href: "/panel/stripe", label: "Stripe" },
+const groups = [
+  { title: null, items: [{ href: "/panel", label: "Inicio", Icon: HomeIcon, ActiveIcon: HomeActiveIcon }] },
+  {
+    title: "Tu página",
+    items: [
+      { href: "/panel/perfil", label: "Perfil", Icon: ProfileIcon, ActiveIcon: ProfileActiveIcon },
+      { href: "/panel/links", label: "Links", Icon: LinkIcon, ActiveIcon: LinkActiveIcon },
+      { href: "/panel/productos", label: "Productos", Icon: ProductsIcon, ActiveIcon: ProductsActiveIcon },
+    ],
+  },
+  {
+    title: "Ventas",
+    items: [
+      { href: "/panel/pedidos", label: "Pedidos", Icon: OrdersIcon, ActiveIcon: OrdersActiveIcon },
+      { href: "/panel/stripe", label: "Stripe", Icon: PaymentsIcon, ActiveIcon: PaymentsActiveIcon },
+    ],
+  },
 ];
 
 /** Lee la URL actual; en rutas dinámicas va dentro de Suspense (ver layout). */
@@ -18,39 +42,40 @@ export function PanelNav() {
   return <PanelNavLinks pathname={usePathname()} />;
 }
 
-/** Sin pathname no marca ninguna pestaña: sirve como respaldo mientras carga. */
+/** Sin pathname no marca ninguna sección: sirve como respaldo mientras carga. */
 export function PanelNavLinks({ pathname }: { pathname: string | null }) {
   const isActive = (href: string) =>
     pathname !== null &&
     (href === "/panel" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
 
   return (
-    <nav aria-label="Panel" className="-mb-px flex gap-1 overflow-x-auto">
-      {items.map((item) =>
-        item.href ? (
-          <Link
-            key={item.label}
-            href={item.href}
-            aria-current={isActive(item.href) ? "page" : undefined}
-            className={cn(
-              "whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors",
-              isActive(item.href)
-                ? "border-foreground font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {item.label}
-          </Link>
-        ) : (
-          <span
-            key={item.label}
-            title="Próximamente"
-            className="cursor-not-allowed whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm text-muted-foreground/70"
-          >
-            {item.label}
-          </span>
-        ),
-      )}
+    <nav aria-label="Panel" className="flex flex-col gap-4">
+      {groups.map((group) => (
+        <div key={group.title ?? "inicio"} className="flex flex-col gap-1">
+          {group.title && <p className="px-3 pb-1 text-[13px] font-medium text-muted-foreground">{group.title}</p>}
+          {group.items.map(({ href, label, Icon, ActiveIcon }) => {
+            const active = isActive(href);
+            const ItemIcon = active ? ActiveIcon : Icon;
+            return (
+              <Link
+                key={href}
+                href={href}
+                data-ripple
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] lg:h-10 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                )}
+              >
+                <ItemIcon size={20} className="shrink-0" aria-hidden />
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }

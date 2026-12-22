@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ExternalIcon, FileCheckIcon, ImageIcon, MoreIcon, TrashIcon, UploadIcon } from "@/components/icons";
+import { BackIcon, ExternalIcon, FileCheckIcon, ImageIcon, MoreIcon, TrashIcon, UploadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -82,12 +82,12 @@ function Header({ product }: { product: PanelProduct }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <Link href="/panel/productos" className="w-fit font-mono text-xs text-muted-foreground hover:text-foreground">
-        ← productos
+      <Link href="/panel/productos" className="-ml-1 flex h-9 w-fit items-center gap-2 rounded-lg px-1 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground">
+        <BackIcon size={18} aria-hidden /> Productos
       </Link>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <h1 className="truncate text-xl font-semibold tracking-tight">{product.title}</h1>
+          <h1 className="truncate text-[26px] font-semibold leading-tight tracking-tight">{product.title}</h1>
           <StatusChip tone={product.active ? "success" : "neutral"}>
             {product.active ? "Publicado" : "Borrador"}
           </StatusChip>
@@ -158,7 +158,7 @@ function DetailsFields({ product }: { product: PanelProduct }) {
             defaultValue={priceText(product.price_cents)}
             inputMode="decimal"
             required
-            className="max-w-40 font-mono"
+            className="max-w-40 tabular-nums"
           />
           <select
             name="currency"
@@ -182,7 +182,7 @@ function DetailsFields({ product }: { product: PanelProduct }) {
           maxLength={2000}
           rows={5}
         />
-        <p className="mt-1.5 text-right font-mono text-[11px] text-muted-foreground">{description.length}/2000</p>
+        <p className="mt-1.5 text-right text-xs tabular-nums text-muted-foreground">{description.length}/2000</p>
       </Field>
     </>
   );
@@ -279,7 +279,7 @@ function CoverField({ product }: { product: PanelProduct }) {
             <label
               htmlFor="cover"
               className={cn(
-                "inline-flex h-10 cursor-pointer items-center rounded-full bg-secondary px-5 text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring",
+                "inline-flex h-10 cursor-pointer items-center rounded-lg bg-secondary px-5 text-[15px] font-medium transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.97] focus-within:ring-2 focus-within:ring-ring",
                 pending && "pointer-events-none opacity-60",
               )}
             >
