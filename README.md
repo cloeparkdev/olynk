@@ -121,9 +121,15 @@ Stripe no puede avisarle a `localhost`; para probar pagos completos usa tu sitio
 
 ¿Encontraste un problema de seguridad? Escríbeme por privado en lugar de abrir un issue público.
 
-## Escalar
+## Si tu proyecto crece
 
-Olynk está pensado para creadores individuales sobre planes gratis. Si tu proyecto crece (archivos pesados, mucho tráfico, almacenamiento en R2, servidores propios o una plataforma con varios creadores), puedo ayudarte con la migración. Escríbeme en Instagram: [@cloepark.dev](https://www.instagram.com/cloepark.dev).
+Olynk funciona bien para un creador con los planes gratis. Esto es lo primero que vas a necesitar cambiar:
+
+- **Archivos de más de 50 MB:** sube a Supabase Pro o guarda los archivos en Cloudflare R2.
+- **Muchos correos:** revisa el límite diario de tu plan de Resend.
+- **Varios creadores en una misma instalación:** hoy no está soportado; cada quien instala su copia.
+
+Puedes hacerlo por tu cuenta, el código es tuyo. Si prefieres un stack con más control y escalamiento, escríbeme: [contacto@cloepark.com](mailto:contacto@cloepark.com)
 
 ## Licencia
 
