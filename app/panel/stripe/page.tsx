@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/panel/section";
 import { ListSkeleton } from "@/components/panel/skeletons";
 import { StripeSetup, type SetupCheck } from "@/components/panel/stripe-setup";
 import { requireOwner } from "@/lib/auth";
-import { hasStripe } from "@/lib/env";
+import { contactEmail, hasStripe, isTestMode } from "@/lib/env";
 import { webhookStatus, webhookUrl } from "@/lib/stripe-webhook";
 
 export const metadata = { title: "Stripe · Olynk" };
@@ -52,7 +52,15 @@ async function Content() {
             state: "warning",
             detail: "Usas el remitente de prueba de Resend: solo te llegan correos a ti. Verifica un dominio y cambia EMAIL_FROM.",
           }
-        : { title: "Correo de descargas", state: "ok", detail: `Se envía desde ${process.env.EMAIL_FROM}.` }
+        : {
+            title: "Correo de descargas",
+            state: "ok",
+            detail: [
+              `Se envía desde ${process.env.EMAIL_FROM}.`,
+              contactEmail() ? `Las respuestas llegan a ${contactEmail()}.` : "Agrega CONTACT_EMAIL para que puedan responderte.",
+              isTestMode ? "En modo prueba solo se envía al dueño." : "",
+            ].filter(Boolean).join(" "),
+          }
       : {
           title: "Correo de descargas",
           state: "missing",

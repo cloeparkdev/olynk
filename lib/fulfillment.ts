@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import type Stripe from "stripe";
-import { ownerEmail, siteUrl } from "./env";
+import { contactEmail, isTestMode, ownerEmail, siteUrl } from "./env";
 import { createAdminClient } from "./supabase/admin";
 import { formatPrice } from "./utils";
 
@@ -30,7 +30,7 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
   const existing = await db.from("downloads").select("id").eq("order_id", order.id).limit(1);
   if (existing.data?.length) return;
 
-  // Sin dominio verificado no se puede enviar: el comprador descarga desde la
+  // Modo prueba o sin dominio verificado: el comprador descarga desde la
   // página de gracias. Se omite sin fallar para que Stripe no reintente días.
   const blocked = emailBlockedReason(email);
   if (blocked) {
@@ -51,11 +51,15 @@ export async function fulfillCheckout(session: Stripe.Checkout.Session) {
 /**
  * Motivo por el que no se puede mandar correo a esa dirección, o null.
  * El remitente de prueba de Resend (resend.dev) solo entrega al dueño.
+ * En modo prueba comprar es gratis: si se enviara a cualquiera, un extraño
+ * podría usar tu dominio para mandar correos a quien quisiera.
  */
 export function emailBlockedReason(to: string): string | null {
   if (!process.env.RESEND_API_KEY) return "falta RESEND_API_KEY";
   const from = process.env.EMAIL_FROM || "onboarding@resend.dev";
-  if (from.includes("resend.dev") && to.toLowerCase() !== ownerEmail()) {
+  if (to.toLowerCase() === ownerEmail()) return null;
+  if (isTestMode) return "en modo prueba solo se envían correos al dueño";
+  if (from.includes("resend.dev")) {
     return "el remitente de prueba de Resend solo envía al dueño; verifica un dominio y cambia EMAIL_FROM";
   }
   return null;
@@ -173,6 +177,8 @@ async function sendDownloadEmail(input: {
   if (!apiKey) throw new Error("Falta RESEND_API_KEY.");
   const from = process.env.EMAIL_FROM || "Olynk <onboarding@resend.dev>";
   const title = escapeHtml(input.title);
+  const contact = contactEmail();
+  const help = contact ? " Si tienes algún problema, responde a este correo." : "";
 
   // Solo portadas https (las de tu bucket público "covers").
   const cover = input.coverUrl && /^https:\/\//.test(input.coverUrl)
@@ -189,7 +195,7 @@ async function sendDownloadEmail(input: {
         <h1 style="margin:0 0 4px;font-size:20px;line-height:1.3">${title}</h1>
         <p style="margin:0 0 24px;font-size:14px;color:#666">Pagaste ${escapeHtml(input.amount)}</p>
         <a href="${input.url}" style="display:inline-block;background:#6b63ff;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px">Descargar</a>
-        <p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#888">El link es personal, vence en ${DOWNLOAD_DAYS} días y sirve para ${DOWNLOAD_MAX_USES} descargas. Si tienes algún problema, responde a este correo.</p>
+        <p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#888">El link es personal, vence en ${DOWNLOAD_DAYS} días y sirve para ${DOWNLOAD_MAX_USES} descargas.${help}</p>
         <p style="margin:12px 0 0;font-size:11px;color:#aaa">Pedido ${ref} · ${sentAt} UTC</p>
         <span style="display:none;font-size:0;line-height:0;max-height:0;overflow:hidden">${randomBytes(6).toString("hex")}</span>
       </td></tr>
@@ -197,9 +203,8 @@ async function sendDownloadEmail(input: {
   </td></tr></table>
 </body></html>`;
 
-  const text = `Gracias por tu compra: ${input.title} (${input.amount}).\n\nDescarga: ${input.url}\n\nEl link vence en ${DOWNLOAD_DAYS} días y sirve para ${DOWNLOAD_MAX_USES} descargas.\n\nPedido ${ref}`;
+  const text = `Gracias por tu compra: ${input.title} (${input.amount}).\n\nDescarga: ${input.url}\n\nEl link vence en ${DOWNLOAD_DAYS} días y sirve para ${DOWNLOAD_MAX_USES} descargas.${help}\n\nPedido ${ref}`;
 
-  const owner = ownerEmail();
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -209,7 +214,8 @@ async function sendDownloadEmail(input: {
       subject: `Tu descarga: ${input.title}`,
       html,
       text,
-      ...(owner ? { reply_to: owner } : {}),
+      // Nunca el correo del dueño: es su acceso al panel y suele ser personal.
+      ...(contact ? { reply_to: contact } : {}),
     }),
   });
   if (!response.ok) {

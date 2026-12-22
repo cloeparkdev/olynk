@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DoneIcon, DownloadIcon, MailIcon } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
-import { isCheckoutSessionId, paidOrderForSession, RECEIPT_HOURS } from "@/lib/fulfillment";
+import { emailBlockedReason, isCheckoutSessionId, paidOrderForSession, RECEIPT_HOURS } from "@/lib/fulfillment";
+import { isTestMode } from "@/lib/env";
 import { getStripe } from "@/lib/stripe";
 import { RememberPurchase } from "./remember-purchase";
 
@@ -46,14 +47,15 @@ async function Receipt({ sessionId }: { sessionId: string | undefined }) {
       </div>
       <a
         href={`/descargar/compra/${sessionId}`}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground transition-opacity hover:opacity-90"
+        className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-lg font-medium text-brand-foreground transition-opacity hover:opacity-90"
       >
         <DownloadIcon className="size-4" aria-hidden /> Descargar ahora
       </a>
       <p className="flex items-start gap-2 text-left text-[13px] leading-relaxed text-muted-foreground">
         <MailIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        También te enviamos el link a {maskEmail(order.email)}. Este botón funciona {RECEIPT_HOURS} horas; el
-        del correo, 7 días.
+        {emailBlockedReason(order.email)
+          ? `${isTestMode ? "Es una compra de prueba: no se cobró nada y no enviamos correo. " : ""}Descarga aquí: este botón funciona ${RECEIPT_HOURS} horas.`
+          : `También te enviamos el link a ${maskEmail(order.email)}. Este botón funciona ${RECEIPT_HOURS} horas; el del correo, 7 días.`}
       </p>
     </div>
   );

@@ -23,5 +23,14 @@ export function ownerEmail(): string | null {
   return value ? value : null;
 }
 
+/** Correo que ven los compradores al responder. Sin él no se muestra ninguno. */
+export function contactEmail(): string | null {
+  const value = process.env.CONTACT_EMAIL?.trim();
+  return value && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value) ? value : null;
+}
+
+/** true con llave de prueba (sk_test_): los pagos no son reales. */
+export const isTestMode = /^sk_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+
 /** true si hay llave de Stripe: activa el botón Comprar. */
 export const hasStripe = /^sk_(test|live)_/.test(process.env.STRIPE_SECRET_KEY ?? "");

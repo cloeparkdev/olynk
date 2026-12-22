@@ -28,7 +28,8 @@ export function initials(name: string): string {
 
 /** Solo permite rutas internas, para no redirigir a otro sitio. */
 export function safeNextPath(value: string | null, fallback = "/panel"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+  // "/\sitio.com" también cuenta: el navegador lee "\" como "/".
+  if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f]/.test(value)) {
     return fallback;
   }
   return value;

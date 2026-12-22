@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
+import { isTestMode } from "@/lib/env";
 import { emailBlockedReason, markRefunded, sendNewDownloadLink } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -62,6 +63,7 @@ export async function resendDownload(id: string): Promise<ActionState> {
   const order = await paidOrder(id);
   if (!order) return fail("Solo se puede reenviar a pedidos pagados.");
   if (emailBlockedReason(order.email)) {
+    if (isTestMode) return fail("En modo prueba solo se envían correos al dueño.");
     return fail("No se puede enviar: verifica un dominio en Resend y cambia EMAIL_FROM (ver pestaña Stripe).");
   }
 

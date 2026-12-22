@@ -79,6 +79,8 @@ En Supabase, en **Authentication > URL Configuration**:
 
 El link mágico solo funciona en el mismo navegador donde lo pediste.
 
+**Después de entrar por primera vez**, apaga **Allow new users to sign up** en **Authentication > Sign In / Providers**. Tu cuenta ya existe y sigue funcionando; así ningún extraño puede crear cuentas ni gastar tus correos.
+
 ### 5. Panel
 
 Entra a `/panel` con tu correo y ve a **Stripe > Conectar webhook**. Listo: crea tu primer producto y pruébalo con la tarjeta `4242 4242 4242 4242`.
@@ -86,6 +88,10 @@ Entra a `/panel` con tu correo y ve a **Stripe > Conectar webhook**. Listo: crea
 ### Correo a cualquier comprador
 
 Con el remitente de prueba de Resend solo te llegan correos a ti. Para enviar a tus compradores, verifica un dominio en Resend (mejor un subdominio, como `mail.tudominio.com`) y agrega `EMAIL_FROM`, por ejemplo `Tu Nombre <descargas@mail.tudominio.com>`.
+
+Agrega también `CONTACT_EMAIL` con el correo al que quieres que te respondan. Sin esa variable no se muestra ninguno: `OWNER_EMAIL` nunca se expone.
+
+Con la llave de prueba de Stripe (`sk_test_...`) los correos de compra solo le llegan al dueño. Pagar es gratis en ese modo, y así nadie usa tu dominio para escribirle a desconocidos. Los demás descargan desde la página de gracias.
 
 ### Límites del plan gratis
 
