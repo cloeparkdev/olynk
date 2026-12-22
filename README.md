@@ -47,7 +47,7 @@ Necesitas cuentas gratis en [Supabase](https://supabase.com), [Stripe](https://s
 ### 1. Supabase
 
 1. Crea un proyecto.
-2. En **SQL Editor**, corre en orden los archivos de [`supabase/migrations`](supabase/migrations).
+2. Abre [`supabase/setup.sql`](supabase/setup.sql), cópialo completo, pégalo en **SQL Editor** y presiona **Run**. Crea las tablas, los permisos y los buckets de una sola vez.
 3. En **Project Settings > API Keys** copia la URL del proyecto, la *publishable key* y la *secret key*.
 
 ### 2. Stripe y Resend
@@ -92,6 +92,10 @@ Con el remitente de prueba de Resend solo te llegan correos a ti. Para enviar a 
 Agrega también `CONTACT_EMAIL` con el correo al que quieres que te respondan. Sin esa variable no se muestra ninguno: `OWNER_EMAIL` nunca se expone.
 
 Con la llave de prueba de Stripe (`sk_test_...`) los correos de compra solo le llegan al dueño. Pagar es gratis en ese modo, y así nadie usa tu dominio para escribirle a desconocidos. Los demás descargan desde la página de gracias.
+
+### Actualizar una instalación
+
+`setup.sql` es solo para proyectos nuevos. Si ya tienes Olynk instalado, corre en **SQL Editor** únicamente los archivos de [`supabase/migrations`](supabase/migrations) que se agregaron después de tu versión, en orden.
 
 ### Límites del plan gratis
 
